@@ -127,3 +127,5 @@ edit made within 500 ms before it. Import now closes the history group before an
 ## Beam speed
 
 At the owner's request the editor beam travels 10× slower so it stays in the background: 19.6 s a lap while composing (was 1.96 s), 11 s while working (was 1.1 s).
+
+Then 30% faster, also at the owner's request: 15.1 s a lap composing, 8.5 s working.
