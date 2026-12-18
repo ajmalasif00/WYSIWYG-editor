@@ -31,7 +31,8 @@ type Group = {
   id: string;
   /** Accessible group name and its label inside "More". */
   label: string;
-  /** Lower moves into "More" first (DESIGN.md order). Absent: always visible. */
+  /** Lower moves into "More" first (DESIGN.md order). The bar never wraps: anything that does
+   *  not fit on one row goes into "More", B I U S last. */
   overflow?: number;
   render: (p: RenderProps) => ReactNode;
   /** Menu items used when the group lives in "More". */
@@ -148,6 +149,7 @@ export const TOP_BAR_GROUPS: Group[] = [
   {
     id: "blockType",
     label: "Block type",
+    overflow: 13,
     render: ({ state, measure }) => {
       const c = getCommand(state.blockType);
       return (
@@ -187,6 +189,7 @@ export const TOP_BAR_GROUPS: Group[] = [
   {
     id: "marks",
     label: "Text style",
+    overflow: 14,
     render: (p) => (
       <>
         {["bold", "italic", "underline", "strike"].map((id) => (
@@ -238,6 +241,7 @@ export const TOP_BAR_GROUPS: Group[] = [
   {
     id: "link",
     label: "Link",
+    overflow: 11,
     render: (p) => <CmdButton id="link" {...p} />,
     items: (p) => <CommandItems ids={["link"]} state={p.state} />,
   },
@@ -339,6 +343,7 @@ export const TOP_BAR_GROUPS: Group[] = [
   {
     id: "insert",
     label: "Insert",
+    overflow: 12,
     render: ({ state, measure }) => (
       <MenuButton label="Insert" icon={Plus} measure={measure} disabled={!state.editable}>
         <InsertItems state={state} />
@@ -387,7 +392,7 @@ export function TopBar({ end }: { end?: ReactNode }) {
       const style = getComputedStyle(bar);
       const pad = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
       const endW = endRef.current?.getBoundingClientRect().width ?? 0;
-      const available = bar.clientWidth - pad - endW - 8;
+      const available = bar.clientWidth - pad - endW - 2;
       const moreW =
         (m.querySelector<HTMLElement>("[data-more]")?.getBoundingClientRect().width ?? 80) + SEP;
       const next = fitGroups(

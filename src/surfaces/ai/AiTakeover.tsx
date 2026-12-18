@@ -61,7 +61,14 @@ const highlight = (dark: boolean) => {
   const a = dark ? [0.1, 0.3, 0.6, 0.75] : [0.08, 0.2, 0.4, 0.55];
   return `conic-gradient(from var(--beam-angle-{id}), transparent 0%, transparent 54%, rgba(${c}, ${a[0]}) 57%, rgba(${c}, ${a[1]}) 60%, rgba(${c}, ${a[2]}) 63%, rgba(${c}, ${a[3]}) 66%, rgba(${c}, ${a[2]}) 69%, rgba(${c}, ${a[1]}) 72%, rgba(${c}, ${a[0]}) 75%, transparent 78%, transparent 100%)`;
 };
+// Brighter than the card preset: the stroke, inner glow and bloom are multipliers on border-beam's
+// own opacities (0.26 / 0.42 / 0.38 dark; lower in light), raised so the edge reads at a glance.
 const frameBeamCss = (dark: boolean) => `
+[data-beam="{id}"] {
+  --beam-stroke-opacity: ${dark ? 3.2 : 5} !important;
+  --beam-inner-opacity: ${dark ? 1.9 : 2.4} !important;
+  --beam-bloom-opacity: ${dark ? 1.8 : 2.2} !important;
+}
 [data-beam="{id}"][data-active]::after, [data-beam="{id}"][data-fading]::after {
   background: ${highlight(dark)}, ${blobs(1, "1")};
 }
@@ -315,9 +322,6 @@ export default function AiTakeover({
               </q>
             </p>
           )}
-          <label htmlFor={promptId} className="cx-ai-label">
-            Prompt
-          </label>
           <textarea
             id={promptId}
             ref={fieldRef}
@@ -473,6 +477,7 @@ export default function AiTakeover({
                 active={beamOn}
                 duration={phase === "working" ? 1.1 : 1.96}
                 css={frameBeamCss(dark)}
+                brightness={dark ? 1.5 : 1.3}
                 className="cx-ai-frame-beam"
               >
                 <div className="cx-ai-frame-fill" />

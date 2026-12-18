@@ -142,10 +142,16 @@
   background: var(--compose-surface);
   border-radius: var(--compose-radius-card) var(--compose-radius-card) 0 0;
 }
+/* Narrow editors: a little less side padding so B I U S stays out of "More" down to 320 px. */
+@container compose (max-width: 399px) {
+  .cx-topbar {
+    padding-inline: 6px;
+  }
+}
 .cx-topbar-groups {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 2px;
   flex: 1 1 auto;
   min-width: 0;
@@ -974,10 +980,6 @@
   padding: 24px clamp(16px, 6cqi, 56px) 16px;
   padding-inline-start: max(56px, 6cqi);
   color: var(--compose-fg);
-}
-.cx-ai-label {
-  color: var(--compose-fg-muted);
-  font: 400 14px/16px var(--compose-font);
 }
 /* Review: the document is back, so the review floats over it as a card. */
 .cx-ai-panel[data-phase="review"] {

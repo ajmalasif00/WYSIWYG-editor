@@ -101,8 +101,10 @@ page's prompt card instead of a box with a thick green ring.
   1.1 s working) is an overlay portalled into `.cx-root`, so it runs round the whole editor and
   nothing remounts. Its colour blobs are sized in px for a ~376 × 148 card, so the `css` prop
   restates the same palette, positions and highlight with sizes as percentages of that card
-  (`frameBeamCss`), so the editor reads like the demo card scaled up. The writing area has no box:
-  "Prompt" label, field at document size and indent with no outline (focus shows as the caret),
+  (`frameBeamCss`), so the editor reads like the demo card scaled up, and raises the stroke,
+  inner-glow and bloom opacities (3.2 / 1.9 / 1.8 dark, 5 / 2.4 / 2.2 light) so it reads at a
+  glance. The writing area has no box and no label: the field at the document's padding, indent
+  and size (an e2e test checks they match) with no outline (focus shows as the caret),
   36 px round chips (44 px on touch). Speak keeps its text label (icon-only is reserved for
   B I U S, undo, redo). Review floats over the document as a card. Errors outline the editor in
   the danger colour; reduced motion gives a still glow on the editor's edge.

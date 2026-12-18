@@ -42,7 +42,7 @@ Left to right: **Undo, Redo** | **Block type** | **Font size** | **B, I, U, S** 
 
 The AI button is pinned to the right edge and never moves into "More".
 
-When space runs out, items move into "More" in this order, first to last: Document, Spacing, Indent, More text styles, Highlight, Colour, Font size. Block type, B, I, U, S, Link, Insert and the AI button stay visible down to the narrowest layout.
+The bar is always one row; it never wraps. When space runs out, items move into "More" in this order, first to last: Document, Spacing, Indent, More text styles, Highlight, Colour, Font size, Align, Lists, Undo/Redo, Link, Insert, Block type, and B, I, U, S last (they stay visible down to a 320 px editor). The AI button never moves into "More".
 
 ### Selection bar
 
@@ -161,7 +161,7 @@ The AI button is its own control, outside the four categories. It can use every 
 
 It is labelled **Compose with AI** (shortened to "AI" in editors under 480 px; its accessible name stays "Compose with AI"). It looks and moves like the "Tune in Studio" button on https://libraries.dev/beam (MIT): a pill with a wand icon, a colour wash drifting round its rim and sparks from the wand on hover.
 
-While composing there is no box inside the editor: the editor itself is the prompt. The beam (`border-beam`'s default colourful preset, as on that page's prompt card, scaled to the editor) runs round the whole editor's edge, top bar included. The writing area shows a small "Prompt" label, the field (document text size, aligned with the document, no ring of its own) and round chip buttons. In review the document returns and the review floats over it as a card.
+While composing there is no box inside the editor: the editor itself is the prompt. The beam (`border-beam`'s default colourful preset, as on that page's prompt card, scaled to the editor) runs round the whole editor's edge, top bar included. The writing area shows only the field, with its placeholder "Ask AI to write or edit…" (same padding, indent and text size as the document, no ring of its own), and round chip buttons. In review the document returns and the review floats over it as a card.
 
 ### Flow
 1. **Idle.** Button in the top bar, pinned right.

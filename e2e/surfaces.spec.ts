@@ -43,15 +43,25 @@ test.describe("Top bar (Step 5)", () => {
           scroll: bar.scrollWidth,
           client: bar.clientWidth,
           overflowX: getComputedStyle(bar).overflowX,
+          height: bar.getBoundingClientRect().height,
+          row:
+            parseFloat(getComputedStyle(bar).minHeight) +
+            parseFloat(getComputedStyle(bar).borderBottomWidth),
         };
       });
       expect(m.scroll, `width ${w}`).toBeLessThanOrEqual(m.client + 1);
-      for (const name of ["Bold", "Italic", "Underline", "Strikethrough", "Link", "Insert"]) {
+      // One row: tools never wrap; what does not fit goes into "More".
+      expect(m.height, `one row at ${w}`).toBeLessThanOrEqual(m.row + 1);
+      for (const name of ["Bold", "Italic", "Underline", "Strikethrough"]) {
         await expect(
           page.locator(".cx-topbar").getByRole("button", { name, exact: true }),
           `${name} at ${w}`,
         ).toBeVisible();
       }
+      if (w <= 400)
+        await expect(
+          page.locator(".cx-topbar").getByRole("button", { name: "More", exact: true }),
+        ).toBeVisible();
     }
   });
 

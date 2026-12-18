@@ -159,6 +159,33 @@ test.describe("AI takeover controls", () => {
     await expect(btn).not.toHaveAttribute("data-resting", { timeout: 4000 });
   });
 
+  test("the prompt lines up with the document: same padding, indent and text size", async ({
+    page,
+  }) => {
+    await open(page);
+    await setDoc(page, "<p>Hello</p>");
+    const at = (sel: string) =>
+      page.evaluate((s) => {
+        const body = document.querySelector(".cx-body")!.getBoundingClientRect();
+        const el = document.querySelector<HTMLElement>(s)!;
+        const r = el.getBoundingClientRect();
+        return {
+          x: Math.round(r.left - body.left),
+          y: Math.round(r.top - body.top),
+          w: Math.round(r.width),
+          size: getComputedStyle(el).fontSize,
+        };
+      }, sel);
+    const doc = await at(".cx-content p");
+    await aiButton(page).click();
+    await expect(page.getByRole("textbox", { name: "AI prompt" })).toBeFocused();
+    await page // let the takeover's scale-in finish before measuring
+      .locator(".cx-ai")
+      .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    expect(await at(".cx-ai-field")).toEqual(doc);
+    await expect(page.locator(".cx-ai").getByText("Prompt", { exact: true })).toHaveCount(0);
+  });
+
   test("narrow editors shorten the AI button to AI, keeping its name", async ({ page }) => {
     await open(page);
     await page.setViewportSize({ width: 360, height: 800 }); // after open(), which sets 1100 px
