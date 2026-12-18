@@ -30,8 +30,12 @@ export function insertMenu(): { group: InsertGroup; items: AnyCommand[] }[] {
   })).filter((g) => g.items.length);
 }
 
-export function isEnabled(c: AnyCommand, editor: Editor): boolean {
-  if (!editor.isEditable) return false;
+export function isEnabled(
+  c: AnyCommand,
+  editor: Editor,
+  opts: { ignoreReadOnly?: boolean } = {},
+): boolean {
+  if (!editor.isEditable && !opts.ignoreReadOnly) return false;
   return c.isEnabled ? c.isEnabled(editor) : true;
 }
 
@@ -40,11 +44,14 @@ export type ExecuteResult = { ok: true } | { ok: false; error: string };
 /**
  * Run a command by id with validated arguments. The single entry point for programmatic
  * callers, including the AI (which never edits the document by any other route).
+ * `ignoreReadOnly` is for the AI takeover only: it makes the editor read-only to people while
+ * it previews the AI's commands.
  */
 export async function executeCommand(
   editor: Editor,
   id: string,
   args?: unknown,
+  opts: { ignoreReadOnly?: boolean } = {},
 ): Promise<ExecuteResult> {
   const c = byId.get(id);
   if (!c) return { ok: false, error: `Unknown command "${id}"` };
@@ -57,7 +64,8 @@ export async function executeCommand(
   ) {
     return { ok: false, error: `"${id}" takes no arguments` };
   }
-  if (!isEnabled(c, editor)) return { ok: false, error: `"${c.label}" is not available here` };
+  if (!isEnabled(c, editor, opts))
+    return { ok: false, error: `"${c.label}" is not available here` };
   const ran = await c.run({ editor }, (args ?? {}) as never);
   return ran ? { ok: true } : { ok: false, error: `"${c.label}" could not be applied here` };
 }

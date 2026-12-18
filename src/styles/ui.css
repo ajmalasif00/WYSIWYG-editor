@@ -693,3 +693,193 @@
     border-color: CanvasText;
   }
 }
+
+/* ---------- AI button and takeover (Step 10) ---------- */
+
+.cx-ai-btn {
+  color: var(--compose-accent-text);
+}
+.cx-topbar-groups[data-disabled] {
+  opacity: 0.45;
+}
+/* The document stays mounted (state, history, selection) but hidden while composing. */
+.cx-body[data-ai-phase="compose"] .cx-content {
+  display: none;
+}
+.cx-ai {
+  position: relative;
+  z-index: 3;
+  margin: 12px max(12px, 4cqi) 8px;
+  animation: cx-takeover-in var(--compose-dur-takeover) var(--compose-ease);
+}
+.cx-ai[data-phase="review"] {
+  position: sticky;
+  top: 8px;
+}
+.cx-ai-loading {
+  min-height: 180px;
+  border-radius: var(--compose-radius-card);
+  background: var(--compose-surface-2);
+}
+.cx-ai-beam {
+  border-radius: var(--compose-radius-card);
+}
+.cx-ai-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--compose-border);
+  border-radius: var(--compose-radius-card);
+  background: var(--compose-surface);
+  color: var(--compose-fg);
+}
+
+.cx-ai-panel[data-phase="review"] {
+  box-shadow: var(--compose-shadow-menu);
+}
+.cx-ai-panel[data-phase="error"] {
+  border-color: var(--compose-danger);
+  outline: 2px solid var(--compose-danger);
+  outline-offset: 0;
+}
+/* Reduced motion: the beam becomes a static glow (DESIGN.md "Motion"). */
+.cx-ai-beam[data-static-glow] .cx-ai-panel {
+  border-color: var(--compose-beam-b);
+  box-shadow:
+    0 0 0 1px var(--compose-beam-a),
+    0 0 24px color-mix(in srgb, var(--compose-beam-c) 35%, transparent);
+}
+.cx-ai-field {
+  flex: 1;
+  min-height: 96px;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--compose-fg);
+  font: 400 16px/1.6 var(--compose-font);
+  resize: none;
+}
+/* Focus ring on the field itself, inside the panel: the panel's border belongs to the beam,
+   and border-beam clips its wrapper, so a ring outside the panel would vanish. */
+.cx-ai-field:focus-visible {
+  outline: 2px solid var(--compose-focus);
+  outline-offset: 2px;
+  border-radius: var(--compose-radius-control);
+}
+.cx-ai-field::placeholder {
+  color: var(--compose-placeholder);
+}
+.cx-ai-field[readonly] {
+  color: var(--compose-fg-muted);
+}
+.cx-ai-scope {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--compose-radius-control);
+  background: var(--compose-surface-2);
+  font-size: 14px;
+}
+.cx-ai-scope-label,
+.cx-ai-status,
+.cx-ai-listening {
+  color: var(--compose-fg-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.cx-ai-listening {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cx-ai-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--compose-danger);
+  animation: cx-pulse 1.2s ease-in-out infinite;
+}
+.cx-ai-error {
+  margin: 0;
+  color: var(--compose-danger);
+  font-size: 14px;
+}
+.cx-ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.cx-ai-spacer {
+  flex: 1;
+}
+.cx-ai-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.cx-ai-message {
+  margin: 0;
+  color: var(--compose-fg-muted);
+  font-size: 14px;
+}
+.cx-ai-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.cx-ai-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 8px;
+  min-height: var(--compose-control-h);
+  padding: 4px 8px;
+  border-radius: var(--compose-radius-control);
+  font-size: 14px;
+  cursor: pointer;
+}
+.cx-ai-item:hover {
+  background: var(--compose-surface-2);
+}
+.cx-ai-item input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--compose-accent-solid);
+}
+.cx-ai-item-reason,
+.cx-ai-item-error {
+  grid-column: 2;
+  color: var(--compose-fg-muted);
+  font-size: 12px;
+}
+.cx-ai-item-error {
+  color: var(--compose-danger);
+}
+@keyframes cx-takeover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+}
+@keyframes cx-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cx-ai {
+    animation: cx-fade-in 80ms linear;
+  }
+  .cx-ai-dot {
+    animation: none;
+  }
+}

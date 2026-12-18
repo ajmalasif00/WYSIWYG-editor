@@ -82,6 +82,7 @@ import { MAX_COLUMNS, MIN_COLUMNS } from "@/editor/extensions/columns";
 import { s } from "./schema";
 import type { AnySchema } from "./schema";
 import { defineCommand, type AnyCommand, type Command } from "./types";
+import { aiCommands } from "./aiCommands";
 
 const chain = (e: Editor) => e.chain().focus();
 const inTable = (e: Editor) => e.isActive("table");
@@ -968,6 +969,7 @@ export const ALL_COMMANDS: readonly AnyCommand[] = [
   ...blockCommands,
   ...tableCommands,
   ...documentCommands,
+  ...aiCommands,
 ];
 
 // Keep for reference in surfaces that show the export menu's icon.

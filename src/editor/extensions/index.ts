@@ -18,6 +18,7 @@ import { BlockEquation, InlineEquation } from "./equation";
 import { TableOfContents } from "./tableOfContents";
 import { BlockActions } from "./blockActions";
 import { BlockMotion } from "./blockMotion";
+import { AiPreview } from "./aiPreview";
 
 export type ComposeExtensionOptions = {
   placeholder?: string;
@@ -73,6 +74,7 @@ export function composeExtensions(options: ComposeExtensionOptions = {}): AnyExt
     TableOfContents,
     BlockActions,
     BlockMotion,
+    AiPreview,
     CharacterCount,
     Placeholder.configure({
       placeholder: ({ node }) =>

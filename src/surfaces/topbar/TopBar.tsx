@@ -7,6 +7,7 @@ import { COLOR_LABELS, type ColorName } from "@/editor/palette";
 import { useCompose } from "../core/context";
 import { keepKeyboardFocus, runFromSurface } from "../core/run";
 import { useToolbarState, type ToolbarState } from "../core/state";
+import { useStore } from "../core/store";
 import { Button, MenuContent, SubMenu, Tip } from "../core/ui";
 import {
   ALIGN_IDS,
@@ -361,7 +362,7 @@ const GROUP_GAP = 2;
 const SEP = 7;
 
 export function TopBar({ end }: { end?: ReactNode }) {
-  const { editor } = useCompose();
+  const { editor, ui } = useCompose();
   const state = useToolbarState(editor, ["topbar"]);
   const barRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
@@ -415,12 +416,20 @@ export function TopBar({ end }: { end?: ReactNode }) {
     return () => ro.disconnect();
   }, []);
 
+  const aiActive = useStore(ui, (s) => s.aiActive);
   const visible = TOP_BAR_GROUPS.filter((g) => !hidden.has(g.id));
   const overflowed = TOP_BAR_GROUPS.filter((g) => hidden.has(g.id));
 
   return (
     <div className="cx-topbar" ref={barRef}>
-      <Toolbar.Root className="cx-topbar-groups" aria-label="Formatting" loop>
+      <Toolbar.Root
+        className="cx-topbar-groups"
+        aria-label="Formatting"
+        loop
+        // The AI takeover owns the document; formatting is unavailable until it closes.
+        inert={aiActive}
+        data-disabled={aiActive || undefined}
+      >
         {visible.map((g, i) => (
           <Fragment key={g.id}>
             {i > 0 && <Toolbar.Separator className="cx-sep" />}

@@ -107,3 +107,12 @@ Status key: **Model** = works from code and keyboard with unit tests (Step 3). *
 | `exportMarkdown` | Export Markdown | | | T | Stub (Step 11) |
 | `exportPdf` | Export PDF | | | T | Stub (Step 11) |
 | `exportImage` | Export image | | | T | Stub (Step 11) |
+
+## AI targeting
+
+No surface: people select and type directly. The AI uses these to aim other commands and to write text (Step 10).
+
+| ID | Function | Shortcut | Markdown | Surfaces | Status |
+| --- | --- | --- | --- | --- | --- |
+| `selectText` | Select text | | | AI | Done |
+| `insertText` | Write text | | | AI | Done |

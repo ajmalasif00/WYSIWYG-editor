@@ -2,6 +2,7 @@
 import type { Editor } from "@tiptap/core";
 import dynamic from "next/dynamic";
 import { SAMPLE_DOC } from "./sampleDoc";
+import { demoAi } from "./demoAi";
 
 // The editor loads only on pages that use it (hard rule 5).
 const ComposeEditor = dynamic(() => import("@/editor/ComposeEditor"), {
@@ -15,5 +16,12 @@ function expose(editor: Editor) {
 }
 
 export function EditorPlayground() {
-  return <ComposeEditor initialContent={SAMPLE_DOC} label="Playground document" onReady={expose} />;
+  return (
+    <ComposeEditor
+      initialContent={SAMPLE_DOC}
+      label="Playground document"
+      ai={demoAi}
+      onReady={expose}
+    />
+  );
 }
