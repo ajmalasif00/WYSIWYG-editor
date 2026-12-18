@@ -135,3 +135,5 @@ Then 30% faster again: 11.6 s a lap composing, 6.5 s working.
 Then 30% faster again: 8.9 s a lap composing, 5 s working.
 
 Then 30% faster again: 6.8 s a lap composing, 3.8 s working.
+
+Then 30% faster again: 5.2 s a lap composing, 2.9 s working.
