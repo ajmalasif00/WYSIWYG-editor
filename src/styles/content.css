@@ -639,12 +639,8 @@
 }
 @keyframes cx-gap-blink {
   to {
-    visibility: hidden;
+    opacity: 0;
   }
-}
-.cx-dropcursor {
-  background: var(--compose-accent) !important;
-  border-radius: 1px;
 }
 .cx-content .suggestion {
   color: var(--compose-fg-muted);
@@ -666,5 +662,11 @@
   }
   .cx-content .ProseMirror-selectednode {
     outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-content .cx-toggle > button::before {
+    transition: none;
   }
 }

@@ -47,9 +47,21 @@
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  transition:
-    background-color var(--compose-dur-hover) ease-out,
-    transform var(--compose-dur-hover) ease-out;
+  position: relative;
+  isolation: isolate;
+  transition: transform var(--compose-dur-hover) ease-out;
+}
+/* Hover wash fades by opacity (motion rule: transform and opacity only). */
+.cx-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--compose-surface-2);
+  opacity: 0;
+  transition: opacity var(--compose-dur-hover) ease-out;
+  pointer-events: none;
 }
 .cx-btn svg {
   flex: none;
@@ -57,8 +69,8 @@
 .cx-btn[data-icon-only] {
   padding: 0;
 }
-.cx-btn:hover:not(:disabled) {
-  background: var(--compose-surface-2);
+.cx-btn:hover:not(:disabled)::before {
+  opacity: 1;
 }
 .cx-btn:active:not(:disabled) {
   transform: scale(0.96);
@@ -143,7 +155,8 @@
   align-items: center;
   gap: 2px;
 }
-.cx-group[data-entering] {
+.cx-group[data-entering],
+.cx-more-trigger {
   animation: cx-fade-in var(--compose-dur-panel) var(--compose-ease);
 }
 .cx-sep {
@@ -545,8 +558,34 @@
     display: none;
   }
 }
-.cx-content .cx-dragging {
+/* Drag: the source dims, the handle highlights, the ghost lifts with a shadow. */
+.cx-content .cx-drag-source {
   opacity: 0.4;
+  transition: opacity var(--compose-dur-hover) ease-out;
+}
+.cx-handle[data-dragging] .cx-grip {
+  background: var(--compose-accent-subtle);
+  color: var(--compose-accent-text);
+}
+/* Drop line: slides between slots by transform; its first placement does not slide. */
+.cx-drop-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  border-radius: 1px;
+  background: var(--compose-accent);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 120ms var(--compose-ease),
+    opacity var(--compose-dur-hover) ease-out;
+}
+.cx-drop-line[data-visible] {
+  opacity: 1;
+}
+.cx-drop-line[data-fresh] {
+  transition: none;
 }
 .cx-drag-ghost {
   position: fixed;
@@ -625,6 +664,13 @@
   }
   .cx-btn:active:not(:disabled) {
     transform: none;
+  }
+  .cx-drop-line {
+    transition: opacity 80ms linear;
+  }
+  .cx-group[data-entering],
+  .cx-more-trigger {
+    animation: cx-fade-in 80ms linear;
   }
 }
 @keyframes cx-fade-out {

@@ -150,3 +150,14 @@
     --compose-control-h: 44px;
   }
 }
+
+/* Reduced motion: every motion duration token becomes a plain 80 ms (DESIGN.md "Motion"). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --compose-dur-hover: 80ms;
+    --compose-dur-menu-in: 80ms;
+    --compose-dur-menu-out: 80ms;
+    --compose-dur-panel: 80ms;
+    --compose-dur-takeover: 80ms;
+  }
+}

@@ -18,9 +18,11 @@ html {
   *,
   *::before,
   *::after {
+    /* Caps any animation (including third-party) at one short run. Transitions are not forced
+       here: a universal transition-duration would make every property of every element animate,
+       because transition-property defaults to "all". Duration tokens drop to 80 ms instead. */
     animation-duration: 80ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 80ms !important;
     scroll-behavior: auto !important;
   }
 }

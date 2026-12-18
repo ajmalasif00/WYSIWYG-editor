@@ -1,6 +1,17 @@
 import type { Editor } from "@tiptap/core";
 import { executeCommand, getCommand, type AnyCommand } from "@/registry";
+import { armBlockMotion } from "@/editor/extensions/blockMotion";
 import type { ComposeCtx } from "./context";
+
+/**
+ * Blocks created by a surface command fade and rise in (DESIGN.md catalogue). Inline inserts,
+ * edits to an existing node and typing never animate.
+ */
+export function armInsertMotion(editor: Editor, c: AnyCommand) {
+  if ((c.insertGroup && c.insertGroup !== "Inline") || c.id === "duplicateBlock") {
+    armBlockMotion(editor.view);
+  }
+}
 
 /** Viewport rect of the caret (or selection start). */
 export function caretRect(editor: Editor): DOMRect {
@@ -63,6 +74,7 @@ export async function runFromSurface(
     return true;
   }
   try {
+    armInsertMotion(editor, c);
     const res = await executeCommand(editor, c.id, opts.args);
     if (!res.ok) ctx.announce(res.error);
     return res.ok;

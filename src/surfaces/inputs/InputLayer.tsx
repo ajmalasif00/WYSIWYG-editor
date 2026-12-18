@@ -18,6 +18,7 @@ import { toEmbedUrl } from "@/editor/extensions/media";
 import { loadKatex, renderLatex } from "@/editor/extensions/equation";
 import { todayIso } from "@/editor/extensions/date";
 import { useCompose, type InputRequest } from "../core/context";
+import { armInsertMotion } from "../core/run";
 import { useStore } from "../core/store";
 import { Button } from "../core/ui";
 
@@ -58,6 +59,7 @@ export function InputLayer() {
         editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, input.pos)),
       );
     }
+    if (input.pos == null) armInsertMotion(editor, getCommand(input.commandId));
     const res = await executeCommand(editor, input.commandId, args);
     if (res.ok) {
       ctx.announce(`${getCommand(input.commandId).label} applied`);

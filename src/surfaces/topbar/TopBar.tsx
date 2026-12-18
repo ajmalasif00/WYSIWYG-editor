@@ -442,7 +442,7 @@ export function TopBar({ end }: { end?: ReactNode }) {
               <Tip label="More tools">
                 <DropdownMenu.Trigger asChild>
                   <Toolbar.Button asChild>
-                    <Button icon={Ellipsis} label="More" chevron>
+                    <Button icon={Ellipsis} label="More" chevron className="cx-more-trigger">
                       More
                     </Button>
                   </Toolbar.Button>

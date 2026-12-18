@@ -9,6 +9,7 @@ import { ALL_COMMANDS, getCommand, type AnyCommand } from "@/registry";
 import { CALLOUT_VARIANTS } from "@/editor/palette";
 import { useCompose } from "../core/context";
 import { runFromSurface } from "../core/run";
+import { setDragSource } from "@/editor/extensions/blockMotion";
 import { useStore } from "../core/store";
 import { selectToolbarState } from "../core/state";
 import { CommandItem, MenuContent, MenuRow, MenuSeparator, SubMenu, Tip } from "../core/ui";
@@ -25,8 +26,9 @@ const CALLOUT_LABELS: Record<string, string> = {
 };
 
 /** Hand ProseMirror the dragged slice so its drop handler moves the block. */
-function startDragging(view: Editor["view"], slice: ReturnType<NodeSelection["content"]>) {
-  view.dragging = { slice, move: true };
+function startDragging(view: Editor["view"], sel: NodeSelection) {
+  // The drag keeps the block NodeSelected, so ProseMirror's drop deletes it from there.
+  view.dragging = { slice: sel.content(), move: true };
 }
 
 /** The top-level block at a document position. */
@@ -238,15 +240,14 @@ export function BlockHandle({ container }: { container: HTMLElement | null }) {
     document.body.append(ghost);
     e.dataTransfer.setDragImage(ghost, 12, 12);
     setTimeout(() => ghost.remove(), 0);
-    startDragging(view, slice);
-    target.dom.classList.add("cx-dragging");
+    startDragging(view, sel);
+    setDragSource(view, target.pos);
+    handleRef.current?.setAttribute("data-dragging", "");
     ctx.announce(`Moving ${getBlockLabel(target.node)}. Drop it where the line appears.`);
   };
   const onDragEnd = () => {
-    target?.dom.classList.remove("cx-dragging");
-    editor.view.dom
-      .querySelectorAll(".cx-dragging")
-      .forEach((n) => n.classList.remove("cx-dragging"));
+    handleRef.current?.removeAttribute("data-dragging");
+    setDragSource(editor.view, null);
     setTarget(null);
   };
 

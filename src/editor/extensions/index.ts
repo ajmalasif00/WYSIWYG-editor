@@ -17,6 +17,7 @@ import { DateNode } from "./date";
 import { BlockEquation, InlineEquation } from "./equation";
 import { TableOfContents } from "./tableOfContents";
 import { BlockActions } from "./blockActions";
+import { BlockMotion } from "./blockMotion";
 
 export type ComposeExtensionOptions = {
   placeholder?: string;
@@ -36,7 +37,8 @@ export function composeExtensions(options: ComposeExtensionOptions = {}): AnyExt
         defaultProtocol: "https",
         HTMLAttributes: { rel: "noopener noreferrer nofollow", target: null },
       },
-      dropcursor: { width: 2, class: "cx-dropcursor" },
+      // BlockMotion draws a drop line that slides between slots instead.
+      dropcursor: false,
       codeBlock: { HTMLAttributes: { class: "cx-code" } },
     }),
     TextStyle,
@@ -70,6 +72,7 @@ export function composeExtensions(options: ComposeExtensionOptions = {}): AnyExt
     BlockEquation,
     TableOfContents,
     BlockActions,
+    BlockMotion,
     CharacterCount,
     Placeholder.configure({
       placeholder: ({ node }) =>
