@@ -1,10 +1,10 @@
 "use client";
 import { BorderBeam } from "border-beam";
 import { ArrowUp, Check, Mic, MicOff, RotateCcw, Square, X } from "lucide-react";
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { aiTools } from "@/registry";
-import { prefersReducedMotion } from "@/motion";
 import { useCompose } from "../core/context";
+import { useReducedMotion, useTabVisible } from "./env";
 import { Button } from "../core/ui";
 import {
   captureBase,
@@ -40,27 +40,6 @@ const beamCss = (dark: boolean) => `[data-beam="{id}"] {
   --beam-stroke-opacity: ${dark ? 3 : 6} !important;
   --beam-inner-opacity: ${dark ? 1.2 : 1.6} !important;
 }`;
-
-/* ---------- Environment hooks (tab visibility, reduced motion, theme) ---------- */
-
-const subscribeVisibility = (cb: () => void) => {
-  document.addEventListener("visibilitychange", cb);
-  return () => document.removeEventListener("visibilitychange", cb);
-};
-const useTabVisible = () =>
-  useSyncExternalStore(
-    subscribeVisibility,
-    () => document.visibilityState === "visible",
-    () => true,
-  );
-
-const subscribeMotion = (cb: () => void) => {
-  const mq = matchMedia("(prefers-reduced-motion: reduce)");
-  mq.addEventListener("change", cb);
-  return () => mq.removeEventListener("change", cb);
-};
-const useReducedMotion = () =>
-  useSyncExternalStore(subscribeMotion, prefersReducedMotion, () => false);
 
 /* ---------- Speech (Web Speech API; DESIGN.md open decision 2: browser recognition) ---------- */
 

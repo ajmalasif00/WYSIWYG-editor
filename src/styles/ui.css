@@ -699,6 +699,18 @@
 .cx-ai-btn {
   color: var(--compose-accent-text);
 }
+/* border-beam wrapper around the AI button (its "sm" button preset). */
+.cx-ai-btn-beam {
+  display: inline-flex;
+  flex: none;
+  border-radius: var(--compose-radius-control);
+}
+/* Reduced motion: a static glow in the beam colours instead of the travelling beam. */
+.cx-ai-btn-beam[data-static-glow] > .cx-ai-btn {
+  box-shadow:
+    inset 0 0 0 1px var(--compose-beam-a),
+    0 0 10px color-mix(in srgb, var(--compose-beam-b) 30%, transparent);
+}
 .cx-topbar-groups[data-disabled] {
   opacity: 0.45;
 }

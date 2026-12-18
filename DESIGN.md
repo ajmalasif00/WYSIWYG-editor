@@ -171,7 +171,7 @@ The AI button is its own control, outside the four categories. It can use every 
 
 | State | Visual | Announced to screen readers |
 | --- | --- | --- |
-| Idle | Button, no beam | "AI" |
+| Idle | Button wearing `border-beam`'s button preset (`size="sm"`); rests while typing | "AI" |
 | Composing | Beam on the box, caret in field | "AI prompt, type or speak" |
 | Listening | Beam plus mic indicator | "Listening" |
 | Working | Faster beam, field locked | "AI is working" |
@@ -182,7 +182,7 @@ State changes go through a polite live region. The beam is decorative and hidden
 
 ### Rules
 - AI edits go through registry commands, never around them.
-- The beam appears only in takeover. It does not run in the idle state.
+- The AI button wears `border-beam` at rest. Its beam rests while the user types and while the takeover is open, and pauses in a hidden tab. The takeover box has its own, larger beam.
 - Check `border-beam`'s real shipped size, its API (https://libraries.dev/beam) and its reduced-motion behaviour before relying on it.
 
 ## Responsive and adaptive

@@ -25,14 +25,16 @@ for (const theme of ["light", "dark"] as const) {
     test("compose → working → review → accept, announced, one undo step", async ({ page }) => {
       await open(page, theme);
       await setDoc(page, "<p>Alpha beta gamma</p>");
-      await expect(page.locator(".cx-beam, [data-beam]")).toHaveCount(0); // no beam while idle
+      // At rest only the AI button wears the beam (border-beam's button preset).
+      await expect(page.locator("[data-beam]")).toHaveCount(1);
+      await expect(page.locator(".cx-ai-btn-beam[data-beam] .cx-ai-btn")).toHaveCount(1);
       await aiButton(page).click();
 
       const field = page.getByRole("textbox", { name: "AI prompt" });
       await expect(field).toBeFocused();
       await expect(live(page)).toHaveText("AI prompt, type or speak");
       await expect(page.locator(".cx-content")).toBeHidden(); // document hidden, not destroyed
-      await expect(page.locator("[data-beam]")).toHaveCount(1);
+      await expect(page.locator(".cx-ai [data-beam]")).toHaveCount(1);
       await expect(page.getByRole("toolbar", { name: "Formatting", exact: true })).toHaveAttribute(
         "inert",
         "",
@@ -47,7 +49,7 @@ for (const theme of ["light", "dark"] as const) {
 
       await expect(live(page)).toHaveText("Review AI changes", { timeout: 5000 });
       await expect(page.locator(".cx-content")).toBeVisible();
-      await expect(page.locator("[data-beam]")).toHaveCount(0); // beam off in review
+      await expect(page.locator(".cx-ai [data-beam]")).toHaveCount(0); // beam off in review
       expect(await html(page)).toBe("<p>Alpha <strong>beta</strong> gamma</p>");
       await shot(page, `ai-review-${theme}`);
 
@@ -140,15 +142,26 @@ test.describe("AI takeover controls", () => {
     await expect(page.getByRole("textbox", { name: "AI prompt" })).toBeVisible();
     await expect(page.locator("[data-beam]")).toHaveCount(0);
     await expect(page.locator(".cx-ai-beam[data-static-glow]")).toHaveCount(1);
+    await expect(page.locator(".cx-ai-btn-beam[data-static-glow]")).toHaveCount(1);
+  });
+
+  test("the AI button beam rests while typing and returns after", async ({ page }) => {
+    await open(page);
+    const beam = page.locator(".cx-ai-btn-beam[data-beam]");
+    await expect(beam).toHaveAttribute("data-active", "");
+    await page.locator(".cx-content").click();
+    await page.keyboard.type("abc");
+    await expect(beam).not.toHaveAttribute("data-active", "");
+    await expect(beam).toHaveAttribute("data-active", "", { timeout: 4000 });
   });
 
   test("the beam pauses when the tab is hidden", async ({ page }) => {
     await open(page);
     await aiButton(page).click();
-    await expect(page.locator("[data-beam]")).toHaveCount(1);
+    await expect(page.locator(".cx-ai [data-beam]")).toHaveCount(1);
     const activeAttr = () =>
       page
-        .locator("[data-beam]")
+        .locator(".cx-ai [data-beam]")
         .evaluate((el) => (el as HTMLElement).getAttribute("data-active") ?? el.className);
     const visible = await activeAttr();
     await page.evaluate(() => {

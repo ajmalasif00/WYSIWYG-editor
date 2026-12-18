@@ -1,13 +1,17 @@
 "use client";
+import { BorderBeam } from "border-beam";
 import { Sparkles } from "lucide-react";
 import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import { Button, Tip } from "../core/ui";
 import type { TakeoverHandle } from "./AiTakeover";
+import { useCompose } from "../core/context";
+import { useDarkTheme, useReducedMotion, useTabVisible, useTyping } from "./env";
 import type { AiProvider } from "./types";
 
 export type { AiProvider, AiRequest, AiResponse, AiCall } from "./types";
 
-// The takeover and border-beam load on first use (hard rule 5).
+// The takeover loads on first use (hard rule 5). border-beam ships with the editor chunk because
+// the AI button wears it (14.1 KB gzip, counted in the editor budget).
 const loadTakeover = () => import("./AiTakeover");
 const AiTakeover = lazy(loadTakeover);
 
@@ -26,13 +30,17 @@ export function AiSlot({
     null,
   );
   const handle = useRef<TakeoverHandle | null>(null);
+  const visible = useTabVisible();
+  const reduced = useReducedMotion();
+  const dark = useDarkTheme();
+  const typing = useTyping(useCompose().editor.view.dom);
 
   if (!provider) return <>{children({ aiButton: null, takeover: null, askAi: () => {} })}</>;
 
   const open = (scope: "document" | "selection") =>
     setSession((s) => s ?? { scope, n: Date.now() });
 
-  const aiButton = (
+  const button = (
     <Tip label={session ? "Close AI" : "Write or edit with AI"}>
       <Button
         icon={Sparkles}
@@ -46,6 +54,26 @@ export function AiSlot({
         AI
       </Button>
     </Tip>
+  );
+
+  // The AI button wears border-beam's button preset. It rests while the takeover is open (the
+  // takeover has its own beam) and while the user types (its keyframes run on the main thread),
+  // pauses in a hidden tab, and is a static glow under reduced motion.
+  const aiButton = reduced ? (
+    <span className="cx-ai-btn-beam" data-static-glow="">
+      {button}
+    </span>
+  ) : (
+    <BorderBeam
+      size="sm"
+      colorVariant="ocean"
+      theme={dark ? "dark" : "light"}
+      active={!session && visible && !typing}
+      duration={3.2}
+      className="cx-ai-btn-beam"
+    >
+      {button}
+    </BorderBeam>
   );
 
   const takeover = session ? (

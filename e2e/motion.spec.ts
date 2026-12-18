@@ -40,20 +40,27 @@ const setDoc = (page: Page, html: string) =>
 /** Properties touched by every running CSS animation and transition on the page. */
 function runningProps(page: Page) {
   return page.evaluate(() =>
-    document.getAnimations().map((a) => {
-      const effect = a.effect as KeyframeEffect | null;
-      const frames = effect?.getKeyframes() ?? [];
-      const props = [...new Set(frames.flatMap((f) => Object.keys(f)))].filter(
-        (k) => !["offset", "computedOffset", "easing", "composite"].includes(k),
-      );
-      const name =
-        a instanceof CSSAnimation
-          ? a.animationName
-          : a instanceof CSSTransition
-            ? a.transitionProperty
-            : "waapi";
-      return { name, props, duration: Number(effect?.getTiming().duration ?? 0) };
-    }),
+    document
+      .getAnimations()
+      // border-beam (AI button and takeover) is the documented exception: decision 005.
+      .filter((a) => {
+        const t = (a.effect as KeyframeEffect | null)?.target;
+        return !(t instanceof Element && t.closest("[data-beam]"));
+      })
+      .map((a) => {
+        const effect = a.effect as KeyframeEffect | null;
+        const frames = effect?.getKeyframes() ?? [];
+        const props = [...new Set(frames.flatMap((f) => Object.keys(f)))].filter(
+          (k) => !["offset", "computedOffset", "easing", "composite"].includes(k),
+        );
+        const name =
+          a instanceof CSSAnimation
+            ? a.animationName
+            : a instanceof CSSTransition
+              ? a.transitionProperty
+              : "waapi";
+        return { name, props, duration: Number(effect?.getTiming().duration ?? 0) };
+      }),
   );
 }
 

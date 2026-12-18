@@ -9,7 +9,7 @@ How they are measured: `scripts/perf-budget.mjs` runs against the production bui
 | Check | Measured (dev Mac) | Budget | Source |
 | --- | --- | --- | --- |
 | First-load JS, `/playground` | 181.6 KB gzip | 200 KB | `pnpm size` |
-| Editor JS added once it mounts | **229.4 KB gzip** | **250 KB** | see below |
+| Editor JS added once it mounts | **243.1 KB gzip** | **250 KB** | see below |
 | Typing p95 on 5,115 words, 1× | 5.2 ms | 16 ms | DESIGN.md |
 | Typing p95, 4× CPU throttle | 4.8 ms | 16 ms | DESIGN.md |
 | CPU per keystroke, 1× / 4× | 7.4 / 9.1 ms | 16 ms | DESIGN.md |
@@ -76,3 +76,23 @@ The end-to-end suite had been running against `next dev`. Under parallel load it
 **Reopening a menu while it was still closing did nothing.** The trigger reopened it. Then the closing menu's layer saw the same press as "outside" and closed it again. `MenuContent` and `SubMenu` now ignore presses on their own trigger. `e2e/surfaces.spec.ts` has a regression test for this.
 
 The suite then passed 96 out of 96 tests, three runs in a row (chromium and webkit).
+
+## AI button wears border-beam (after Step 12, at the owner's request)
+
+The owner asked for the AI button itself to use `border-beam`. DESIGN.md said the idle button
+had no beam; DESIGN.md "AI button and takeover" now says otherwise.
+
+- The button is wrapped in `BorderBeam size="sm"` (the package's button preset), `colorVariant="ocean"`
+  like the takeover, with the theme following the `.dark` class.
+- `border-beam` now ships with the editor chunk instead of on first use: editor JS 229.4 → 243.1 KB
+  gzip (budget 250). The page's first load is unchanged (181.6 KB).
+- Its keyframes animate a custom property on the main thread. Left running, CPU per keystroke at
+  4× slowdown went 9.1 → 20.8 ms (budget 16). The beam therefore rests from the first key until
+  1.2 s after the last (`useTyping`, two renders per burst), and while the takeover is open, and
+  pauses in a hidden tab. Measured after: typing p95 4.2 ms (1×) / 6.3 ms (4×), CPU per keystroke
+  7.2 / 11.31 ms, INP 128 ms. All within budget.
+- Reduced motion: a static glow in the beam tokens instead.
+- The motion test excludes `[data-beam]` animations, the documented exception.
+
+The browser tests also exposed a timing bug: an import could merge into the same undo step as an
+edit made within 500 ms before it. Import now closes the history group before and after.
