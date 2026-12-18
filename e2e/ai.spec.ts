@@ -33,7 +33,8 @@ for (const theme of ["light", "dark"] as const) {
       await expect(field).toBeFocused();
       await expect(live(page)).toHaveText("AI prompt, type or speak");
       await expect(page.locator(".cx-content")).toBeHidden(); // document hidden, not destroyed
-      await expect(page.locator(".cx-ai [data-beam]")).toHaveCount(1);
+      // The beam rides the whole editor's edge, not a box inside it.
+      await expect(page.locator(".cx-root > .cx-ai-frame [data-beam][data-active]")).toHaveCount(1);
       await expect(page.getByRole("toolbar", { name: "Formatting", exact: true })).toHaveAttribute(
         "inert",
         "",
@@ -48,7 +49,7 @@ for (const theme of ["light", "dark"] as const) {
 
       await expect(live(page)).toHaveText("Review AI changes", { timeout: 5000 });
       await expect(page.locator(".cx-content")).toBeVisible();
-      await expect(page.locator(".cx-ai [data-beam]")).toHaveCount(0); // beam off in review
+      await expect(page.locator(".cx-ai-frame [data-beam][data-active]")).toHaveCount(0); // beam off in review
       expect(await html(page)).toBe("<p>Alpha <strong>beta</strong> gamma</p>");
       await shot(page, `ai-review-${theme}`);
 
@@ -140,7 +141,7 @@ test.describe("AI takeover controls", () => {
     await aiButton(page).click();
     await expect(page.getByRole("textbox", { name: "AI prompt" })).toBeVisible();
     await expect(page.locator("[data-beam]")).toHaveCount(0);
-    await expect(page.locator(".cx-ai-beam[data-static-glow]")).toHaveCount(1);
+    await expect(page.locator(".cx-ai-frame[data-static-glow]")).toHaveCount(1);
     // The button's wash holds its first frame.
     const washAnimating = await aiButton(page).evaluate(
       (el) => getComputedStyle(el, "::before").animationName,
@@ -170,10 +171,10 @@ test.describe("AI takeover controls", () => {
   test("the beam pauses when the tab is hidden", async ({ page }) => {
     await open(page);
     await aiButton(page).click();
-    await expect(page.locator(".cx-ai [data-beam]")).toHaveCount(1);
+    await expect(page.locator(".cx-ai-frame [data-beam]")).toHaveCount(1);
     const activeAttr = () =>
       page
-        .locator(".cx-ai [data-beam]")
+        .locator(".cx-ai-frame [data-beam]")
         .evaluate((el) => (el as HTMLElement).getAttribute("data-active") ?? el.className);
     const visible = await activeAttr();
     await page.evaluate(() => {

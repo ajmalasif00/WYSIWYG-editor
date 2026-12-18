@@ -21,7 +21,7 @@ Design specification for Compose (working name), a polished, intuitive WYSIWYG e
 | "/" menu | Searchable insert and convert list at the caret | User types "/" on an empty line |
 | Block menu | Turn into, Duplicate, Delete | User clicks a block's drag handle |
 | Table bar | Floating bar for cell, row, column, delete table | Caret is inside a table |
-| AI takeover | The text area becomes an AI prompt field with a beam border | User clicks the AI button |
+| AI takeover | The editor becomes the AI prompt, with the beam round the whole editor | User clicks the AI button |
 
 ### Categories
 
@@ -161,7 +161,7 @@ The AI button is its own control, outside the four categories. It can use every 
 
 It is labelled **Compose with AI** (shortened to "AI" in editors under 480 px; its accessible name stays "Compose with AI"). It looks and moves like the "Tune in Studio" button on https://libraries.dev/beam (MIT): a pill with a wand icon, a colour wash drifting round its rim and sparks from the wand on hover.
 
-The takeover box follows the prompt card on that page: a frosted card with a hairline border and 20 px radius, a small "Prompt" label, the field with no ring of its own, round chip buttons, and `border-beam`'s default colourful preset on its edge.
+While composing there is no box inside the editor: the editor itself is the prompt. The beam (`border-beam`'s default colourful preset, as on that page's prompt card, scaled to the editor) runs round the whole editor's edge, top bar included. The writing area shows a small "Prompt" label, the field (document text size, aligned with the document, no ring of its own) and round chip buttons. In review the document returns and the review floats over it as a card.
 
 ### Flow
 1. **Idle.** Button in the top bar, pinned right.
@@ -176,7 +176,7 @@ The takeover box follows the prompt card on that page: a frosted card with a hai
 | State | Visual | Announced to screen readers |
 | --- | --- | --- |
 | Idle | "Compose with AI" pill with its rim wash; no beam | "Compose with AI" |
-| Composing | Beam on the box, caret in field | "AI prompt, type or speak" |
+| Composing | Beam round the whole editor, caret in field | "AI prompt, type or speak" |
 | Listening | Beam plus mic indicator | "Listening" |
 | Working | Faster beam, field locked | "AI is working" |
 | Review | Beam off, accept and reject controls | "Review AI changes" |

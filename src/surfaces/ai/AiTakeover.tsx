@@ -2,6 +2,7 @@
 import { BorderBeam } from "border-beam";
 import { ArrowUp, Check, Mic, MicOff, RotateCcw, Square, X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { aiTools } from "@/registry";
 import { useCompose } from "../core/context";
 import { useReducedMotion, useTabVisible } from "./env";
@@ -33,6 +34,40 @@ const ANNOUNCE: Record<Phase, string> = {
   review: "Review AI changes",
   error: "",
 };
+
+/* border-beam's colourful palette sizes its colour blobs in px for a ~376 × 148 card, so on a
+   whole editor the colour shows only in passing. This restates the same stroke and inner glow
+   (palette, positions and highlight from border-beam 1.4.1) with the blob sizes as percentages of
+   that card, so the editor reads like libraries.dev/beam's prompt card scaled up. */
+const PALETTE: [string, string, number, number][] = [
+  ["255, 50, 100", "33% -7.4%", 70, 40],
+  ["40, 140, 255", "12% -5%", 60, 35],
+  ["50, 200, 80", "2.1% 68.3%", 40, 70],
+  ["30, 185, 170", "2.1% 68.3%", 20, 35],
+  ["100, 70, 255", "74.4% 100%", 180, 32],
+  ["40, 140, 255", "55% 100%", 85, 26],
+  ["255, 120, 40", "93.9% 0%", 74, 32],
+  ["240, 50, 180", "100% 27.1%", 26, 42],
+  ["180, 40, 240", "100% 27.1%", 52, 48],
+];
+const pct = (px: number, of: number) => `${((px / of) * 100).toFixed(1)}%`;
+const blobs = (scale: number, alpha: string) =>
+  PALETTE.map(
+    ([rgb, at, w, h]) =>
+      `radial-gradient(ellipse ${pct(w * scale, 376)} ${pct(h * scale, 148)} at ${at}, rgba(${rgb}, ${alpha}), transparent)`,
+  ).join(",");
+const highlight = (dark: boolean) => {
+  const c = dark ? "255, 255, 255" : "0, 0, 0";
+  const a = dark ? [0.1, 0.3, 0.6, 0.75] : [0.08, 0.2, 0.4, 0.55];
+  return `conic-gradient(from var(--beam-angle-{id}), transparent 0%, transparent 54%, rgba(${c}, ${a[0]}) 57%, rgba(${c}, ${a[1]}) 60%, rgba(${c}, ${a[2]}) 63%, rgba(${c}, ${a[3]}) 66%, rgba(${c}, ${a[2]}) 69%, rgba(${c}, ${a[1]}) 72%, rgba(${c}, ${a[0]}) 75%, transparent 78%, transparent 100%)`;
+};
+const frameBeamCss = (dark: boolean) => `
+[data-beam="{id}"][data-active]::after, [data-beam="{id}"][data-fading]::after {
+  background: ${highlight(dark)}, ${blobs(1, "1")};
+}
+[data-beam="{id}"][data-active]::before, [data-beam="{id}"][data-fading]::before {
+  background: ${blobs(0.9, "0.45")};
+}`;
 
 /* ---------- Speech (Web Speech API; DESIGN.md open decision 2: browser recognition) ---------- */
 
@@ -96,6 +131,7 @@ export default function AiTakeover({
   const visible = useTabVisible();
   const reduced = useReducedMotion();
   const [canSpeak] = useState(() => !!speechCtor());
+  const [frame] = useState(() => editor.view.dom.closest<HTMLElement>(".cx-root"));
   const [dark] = useState(
     () => !!editor.view.dom.closest(".dark") || document.documentElement.classList.contains("dark"),
   );
@@ -417,23 +453,34 @@ export default function AiTakeover({
       aria-label="AI"
       onKeyDown={onKeyDown}
     >
-      {composing && !reduced ? (
-        <BorderBeam
-          // libraries.dev/beam's prompt card: the default colourful md preset, faster while working.
-          size="md"
-          colorVariant="colorful"
-          theme={dark ? "dark" : "light"}
-          active={beamOn}
-          duration={phase === "working" ? 1.1 : 1.96}
-          className="cx-ai-beam"
-        >
-          {panel}
-        </BorderBeam>
-      ) : (
-        <div className="cx-ai-beam" data-static-glow={composing || undefined}>
-          {panel}
-        </div>
-      )}
+      {panel}
+      {/* The beam rides the whole editor's edge, not a box inside it (DESIGN.md "AI takeover").
+          It is an overlay in the editor frame, so nothing in the editor remounts. */}
+      {frame &&
+        createPortal(
+          <div
+            className="cx-ai-frame"
+            aria-hidden
+            data-static-glow={(reduced && composing) || undefined}
+            data-error={phase === "error" || undefined}
+          >
+            {!reduced && (
+              <BorderBeam
+                // libraries.dev/beam's default colourful md preset, faster while working.
+                size="md"
+                colorVariant="colorful"
+                theme={dark ? "dark" : "light"}
+                active={beamOn}
+                duration={phase === "working" ? 1.1 : 1.96}
+                css={frameBeamCss(dark)}
+                className="cx-ai-frame-beam"
+              >
+                <div className="cx-ai-frame-fill" />
+              </BorderBeam>
+            )}
+          </div>,
+          frame,
+        )}
     </div>
   );
 }

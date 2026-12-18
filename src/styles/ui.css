@@ -928,66 +928,79 @@
 .cx-ai {
   position: relative;
   z-index: 3;
-  margin: 12px max(12px, 4cqi) 8px;
   animation: cx-takeover-in var(--compose-dur-takeover) var(--compose-ease);
 }
 .cx-ai[data-phase="review"] {
   position: sticky;
   top: 8px;
+  margin: 12px max(12px, 4cqi) 8px;
 }
 .cx-ai-loading {
   min-height: 180px;
+}
+
+/* The beam on the whole editor while AI composes (libraries.dev/beam, MIT): an overlay laid over
+   the editor's own border, so the editor itself is the prompt surface, not a box inside it. */
+.cx-ai-frame {
+  position: absolute;
+  inset: -1px;
+  z-index: 6;
   border-radius: var(--compose-radius-card);
-  background: var(--compose-surface-2);
+  pointer-events: none;
 }
-/* The prompt card, after libraries.dev/beam's prompt demo (MIT): a frosted card with a hairline
-   border, a small label and round chips; the beam rides its edge. */
-.cx-ai-beam {
-  border-radius: 20px;
+.cx-ai-frame-beam,
+.cx-ai-frame-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--compose-radius-card);
 }
+/* Reduced motion: a still glow on the editor's edge instead of the travelling beam. */
+.cx-ai-frame[data-static-glow] {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--compose-beam-b) 55%, transparent),
+    inset 0 0 24px color-mix(in srgb, var(--compose-beam-c) 18%, transparent);
+}
+
+.cx-ai-frame[data-error] {
+  box-shadow: inset 0 0 0 1px var(--compose-danger);
+}
+
+/* Composing: the editor's writing area becomes the prompt. No box, border or fill of its own; the
+   text lines up with the document's. */
 .cx-ai-panel {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 15px 16px 16px 14px;
-  border: 1px solid var(--compose-ai-card-border);
-  border-radius: 20px;
-  background: var(--compose-ai-card-bg);
-  box-shadow: inset 0 0 50px 0 var(--compose-ai-card-glow);
+  padding: 24px clamp(16px, 6cqi, 56px) 16px;
+  padding-inline-start: max(56px, 6cqi);
   color: var(--compose-fg);
 }
-/* Focus stays visible without a ring: the card's hairline strengthens and the caret shows. */
-.cx-ai-panel:focus-within {
-  border-color: var(--compose-ai-card-border-focus);
-}
 .cx-ai-label {
-  margin-inline-start: 2px;
   color: var(--compose-fg-muted);
   font: 400 14px/16px var(--compose-font);
 }
-
+/* Review: the document is back, so the review floats over it as a card. */
 .cx-ai-panel[data-phase="review"] {
-  box-shadow: var(--compose-shadow-menu);
-}
-.cx-ai-panel[data-phase="error"] {
-  border-color: var(--compose-danger);
-}
-/* Reduced motion: the beam becomes a static glow (DESIGN.md "Motion"). */
-.cx-ai-beam[data-static-glow] .cx-ai-panel {
+  padding: 15px 16px 16px;
+  border: 1px solid var(--compose-ai-card-border);
+  border-radius: 20px;
+  background: var(--compose-ai-card-bg);
   box-shadow:
     inset 0 0 50px 0 var(--compose-ai-card-glow),
-    0 0 20px color-mix(in srgb, var(--compose-beam-c) 22%, transparent);
+    var(--compose-shadow-menu);
+  backdrop-filter: blur(12px);
 }
 .cx-ai-field {
   flex: 1;
   min-height: 72px;
   margin: 0;
-  padding: 0 2px;
+  padding: 0;
   border: 0;
   outline: none;
   background: transparent;
   color: var(--compose-fg);
-  font: 400 15px/1.5 var(--compose-font);
+  caret-color: var(--compose-accent-text);
+  font: 400 16px/1.5 var(--compose-font);
   resize: none;
 }
 .cx-ai-field::placeholder {
@@ -1143,8 +1156,11 @@
   }
 }
 
-/* Touch: the prompt card's chips meet the 44 px target. */
+/* Touch: the prompt's chips meet the 44 px target; its text keeps the document's indent. */
 @media (pointer: coarse) {
+  .cx-ai-panel:not([data-phase="review"]) {
+    padding-inline-start: max(44px, 6cqi);
+  }
   .cx-btn.cx-ai-chip {
     height: 44px;
     min-width: 44px;

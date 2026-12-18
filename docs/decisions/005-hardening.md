@@ -96,11 +96,16 @@ page's prompt card instead of a box with a thick green ring.
   holds its first frame under reduced motion. The keyframes are listed as exceptions in
   `src/motion/motion.test.ts`; the e2e motion test skips `.cx-ai-btn` and `[data-beam]`.
   Measured: typing p95 4.1 ms (1×) / 7.3 ms (4×), CPU per keystroke 6.34 / 12.32 ms, INP 128 ms.
-- Prompt card: `BorderBeam` with the page's defaults (`size="md"`, `colorVariant="colorful"`),
-  1.96 s while composing and 1.1 s while working; the earlier stroke boost is gone. The field has
-  no outline; focus shows as the caret and a stronger hairline on the card. Buttons are 36 px
-  round chips (44 px on touch). Speak keeps its text label (icon-only is reserved for B I U S,
-  undo, redo).
+- Prompt: at the owner's request the AI box is not a box inside the editor. While composing,
+  `BorderBeam` (the page's defaults, `size="md"`, `colorVariant="colorful"`; 1.96 s composing,
+  1.1 s working) is an overlay portalled into `.cx-root`, so it runs round the whole editor and
+  nothing remounts. Its colour blobs are sized in px for a ~376 × 148 card, so the `css` prop
+  restates the same palette, positions and highlight with sizes as percentages of that card
+  (`frameBeamCss`), so the editor reads like the demo card scaled up. The writing area has no box:
+  "Prompt" label, field at document size and indent with no outline (focus shows as the caret),
+  36 px round chips (44 px on touch). Speak keeps its text label (icon-only is reserved for
+  B I U S, undo, redo). Review floats over the document as a card. Errors outline the editor in
+  the danger colour; reduced motion gives a still glow on the editor's edge.
 
 The browser tests also exposed a timing bug: an import could merge into the same undo step as an
 edit made within 500 ms before it. Import now closes the history group before and after.
