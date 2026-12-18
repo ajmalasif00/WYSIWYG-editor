@@ -123,3 +123,7 @@ edit made within 500 ms before it. Import now closes the history group before an
 - Hand-typed durations moved to tokens: `--compose-dur-slide`, `--compose-dur-settle`, `--compose-dur-wash-rest`, `--compose-dur-wash-wake`, `--compose-ease-out`.
 - Not changed: the AI button wash animating filter and background-position (the documented exception above).
 - Measured after: e2e 112/112 (chromium, webkit), size /playground 181.6/200 KB, editor JS 230.7/250 KB, typing p95 2.1 / 7.7 ms, CPU per keystroke 4.86 / 12.31 ms, INP 144 ms.
+
+## Beam speed
+
+At the owner's request the editor beam travels 10× slower so it stays in the background: 19.6 s a lap while composing (was 1.96 s), 11 s while working (was 1.1 s).

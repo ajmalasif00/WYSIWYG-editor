@@ -504,12 +504,13 @@ export default function AiTakeover({
           >
             {!reduced && (
               <BorderBeam
-                // libraries.dev/beam's default colourful md preset, faster while working.
+                // libraries.dev/beam's colourful md preset, slowed 10× at the owner's request so it
+                // stays in the background (19.6 s a lap composing, 11 s working).
                 size="md"
                 colorVariant="colorful"
                 theme={dark ? "dark" : "light"}
                 active={beamOn}
-                duration={phase === "working" ? 1.1 : 1.96}
+                duration={phase === "working" ? 11 : 19.6}
                 css={frameBeamCss(dark)}
                 brightness={dark ? 1.5 : 1.3}
                 className="cx-ai-frame-beam"
