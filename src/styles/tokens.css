@@ -103,11 +103,16 @@
 
   /* Motion (DESIGN.md "Timing and easing") */
   --compose-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --compose-ease-out: cubic-bezier(0.2, 0, 0, 1); /* short settles (drop) */
   --compose-dur-hover: 100ms;
   --compose-dur-menu-in: 160ms;
   --compose-dur-menu-out: 100ms;
   --compose-dur-panel: 220ms;
   --compose-dur-takeover: 320ms;
+  --compose-dur-slide: 120ms; /* drop line moving between slots */
+  --compose-dur-settle: 180ms; /* dropped block settling */
+  --compose-dur-wash-rest: 300ms; /* AI button wash fading out when it rests */
+  --compose-dur-wash-wake: 600ms; /* and fading back in */
 
   color-scheme: light;
 }
@@ -197,5 +202,9 @@
     --compose-dur-menu-out: 80ms;
     --compose-dur-panel: 80ms;
     --compose-dur-takeover: 80ms;
+    --compose-dur-slide: 80ms;
+    --compose-dur-settle: 80ms;
+    --compose-dur-wash-rest: 80ms;
+    --compose-dur-wash-wake: 80ms;
   }
 }

@@ -65,6 +65,43 @@ function runningProps(page: Page) {
 }
 
 test.describe("Motion (Step 9)", () => {
+  test("typing / opens its menu at once, with no entrance animation", async ({ page }) => {
+    await open(page);
+    await setDoc(page, "<p></p>");
+    await page.locator(".cx-content p").click();
+    await page.keyboard.type("/");
+    const list = page.getByRole("listbox", { name: "Insert" });
+    await expect(list).toBeVisible();
+    expect(await list.evaluate((el) => el.getAnimations().length)).toBe(0);
+    expect(await list.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  });
+
+  test("menus close with the menu curve, not ease-in", async ({ page }) => {
+    await open(page);
+    const timing = await page.evaluate(() => {
+      const el = document.createElement("div");
+      el.className = "cx-menu";
+      el.dataset.state = "closed";
+      document.querySelector(".cx-root")!.appendChild(el);
+      const t = getComputedStyle(el).animationTimingFunction;
+      el.remove();
+      return t;
+    });
+    expect(timing).toBe("cubic-bezier(0.16, 1, 0.3, 1)");
+  });
+
+  test("tooltips after the first open at once along the toolbar", async ({ page }) => {
+    await open(page);
+    await page.getByRole("button", { name: "Bold", exact: true }).hover();
+    await expect(page.locator(".cx-tip")).toBeVisible();
+    // Glide across (a jump would skip Bold's pointerleave, which Radix needs).
+    const box = (await page.getByRole("button", { name: "Italic", exact: true }).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 5 });
+    const tip = page.locator('.cx-tip[data-state="instant-open"]');
+    await expect(tip).toBeVisible();
+    expect(await tip.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  });
+
   test("menus, selection bar and toolbar only animate transform and opacity", async ({ page }) => {
     await open(page);
     await setDoc(page, "<p>select these words</p>");

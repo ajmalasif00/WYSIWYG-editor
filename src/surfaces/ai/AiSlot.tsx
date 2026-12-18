@@ -50,9 +50,12 @@ export function AiSlot({
   provider?: AiProvider;
   children: (slots: { aiButton: ReactNode; takeover: ReactNode; askAi: () => void }) => ReactNode;
 }) {
-  const [session, setSession] = useState<{ scope: "document" | "selection"; n: number } | null>(
-    null,
-  );
+  // `leaving`: the takeover has handed the editor back and is playing its exit.
+  const [session, setSession] = useState<{
+    scope: "document" | "selection";
+    n: number;
+    leaving?: boolean;
+  } | null>(null);
   const handle = useRef<TakeoverHandle | null>(null);
   const visible = useTabVisible();
   const typing = useTyping(useCompose().editor.view.dom);
@@ -60,23 +63,24 @@ export function AiSlot({
   if (!provider) return <>{children({ aiButton: null, takeover: null, askAi: () => {} })}</>;
 
   const open = (scope: "document" | "selection") =>
-    setSession((s) => s ?? { scope, n: Date.now() });
+    setSession((s) => (s && !s.leaving ? s : { scope, n: Date.now() }));
+  const active = !!session && !session.leaving;
 
   // The "Compose with AI" pill: libraries.dev's Pro button (MIT), as on its "Tune in Studio"
   // button. A colour wash drifts round the rim and sparks fly from the wand on hover. The wash
   // rests while the user types (it repaints on the main thread), while the takeover is open, and
   // in a hidden tab; under reduced motion it holds its first frame (ui.css).
   const aiButton = (
-    <Tip label={session ? "Close AI" : "Write or edit with AI"}>
+    <Tip label={active ? "Close AI" : "Write or edit with AI"}>
       <button
         type="button"
         className="cx-ai-btn"
         aria-label="Compose with AI"
-        aria-pressed={!!session}
-        data-resting={session || typing || !visible ? "" : undefined}
+        aria-pressed={active}
+        data-resting={active || typing || !visible ? "" : undefined}
         onPointerEnter={() => void loadTakeover()}
         onFocus={() => void loadTakeover()}
-        onClick={() => (session ? handle.current?.cancel() : open("document"))}
+        onClick={() => (active ? handle.current?.cancel() : open("document"))}
       >
         <Wand size={16} strokeWidth={2} aria-hidden />
         <span className="cx-ai-btn-sparks" aria-hidden>
@@ -91,6 +95,7 @@ export function AiSlot({
     </Tip>
   );
 
+  const n = session?.n;
   const takeover = session ? (
     <Suspense
       fallback={<div className="cx-ai cx-ai-loading" aria-busy="true" aria-label="Loading AI" />}
@@ -100,7 +105,8 @@ export function AiSlot({
         provider={provider}
         scope={session.scope}
         handleRef={handle}
-        onClose={() => setSession(null)}
+        onLeave={() => setSession((s) => (s && s.n === n ? { ...s, leaving: true } : s))}
+        onClose={() => setSession((s) => (s?.n === n ? null : s))}
       />
     </Suspense>
   ) : null;

@@ -111,3 +111,15 @@ page's prompt card instead of a box with a thick green ring.
 
 The browser tests also exposed a timing bug: an import could merge into the same undo step as an
 edit made within 500 ms before it. Import now closes the history group before and after.
+
+## Motion audit (improve-animations, Emil Kowalski's rules)
+
+- Menus and popovers closed with `ease-in`; they now close with `--compose-ease`, as DESIGN.md's timing table says.
+- The "/" menu no longer animates in: typing "/" opens it, and nothing animates on the typing path. Its transform origin no longer matters.
+- Tooltips opened without delay (Radix `data-state="instant-open"`) no longer fade in.
+- "Compose with AI" has the same press feedback as other buttons (scale 0.96).
+- Closing the takeover gives the editor back at once (editable, focused, button released), then keeps the beam mounted for border-beam's own 0.5 s fade-out before unmounting; from review the card fades out over 100 ms. Reduced motion: no wait from compose, 80 ms from review.
+- Compose to review: the document fades back in and the review card rises 4 px (WAAPI, nothing written to the engine's DOM).
+- Hand-typed durations moved to tokens: `--compose-dur-slide`, `--compose-dur-settle`, `--compose-dur-wash-rest`, `--compose-dur-wash-wake`, `--compose-ease-out`.
+- Not changed: the AI button wash animating filter and background-position (the documented exception above).
+- Measured after: e2e 112/112 (chromium, webkit), size /playground 181.6/200 KB, editor JS 230.7/250 KB, typing p95 2.1 / 7.7 ms, CPU per keystroke 4.86 / 12.31 ms, INP 144 ms.

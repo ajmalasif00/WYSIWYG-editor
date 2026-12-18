@@ -3,6 +3,7 @@ import { BorderBeam } from "border-beam";
 import { ArrowUp, Check, Mic, MicOff, RotateCcw, Square, X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { DUR, fadeIn, riseIn } from "@/motion";
 import { aiTools } from "@/registry";
 import { useCompose } from "../core/context";
 import { useReducedMotion, useTabVisible } from "./env";
@@ -108,17 +109,22 @@ export default function AiTakeover({
   provider,
   scope,
   onClose,
+  onLeave,
   handleRef,
 }: {
   provider: AiProvider;
   scope: "document" | "selection";
+  /** The exit motion has finished: unmount. */
   onClose: () => void;
+  /** The takeover is closing (the editor is already back); its exit motion is still playing. */
+  onLeave: () => void;
   handleRef: { current: TakeoverHandle | null };
 }) {
   const ctx = useCompose();
   const { editor, ui, announce } = ctx;
   const promptId = useId();
   const [phase, setPhase] = useState<Phase>("compose");
+  const [closing, setClosing] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -132,6 +138,7 @@ export default function AiTakeover({
     Math.round(Math.min(480, Math.max(180, editor.view.dom.getBoundingClientRect().height))),
   );
   const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const recRef = useRef<Recognition | null>(null);
@@ -156,11 +163,25 @@ export default function AiTakeover({
   useLayoutEffect(() => {
     const body = rootRef.current?.closest<HTMLElement>(".cx-body");
     if (!body) return;
+    if (closing) return;
     body.dataset.aiPhase = phase === "review" ? "review" : "compose";
     return () => {
       delete body.dataset.aiPhase;
     };
-  }, [phase]);
+  }, [phase, closing]);
+
+  // Motion between phases (DESIGN.md catalogue): the document fades back in whenever it returns
+  // (review, or closing from compose), and the review card rises in. WAAPI only, so nothing is
+  // written to the engine's DOM.
+  const docHidden = !closing && phase !== "review";
+  const wasHidden = useRef(docHidden);
+  useLayoutEffect(() => {
+    if (wasHidden.current && !docHidden) {
+      fadeIn(editor.view.dom);
+      if (phase === "review" && panelRef.current) riseIn(panelRef.current);
+    }
+    wasHidden.current = docHidden;
+  }, [docHidden, phase, editor]);
 
   // A transition can carry its own announcement (e.g. "AI stopped") instead of the default.
   const nextAnnouncement = useRef<string | null>(null);
@@ -176,12 +197,23 @@ export default function AiTakeover({
     recRef.current = null;
   };
 
+  // Closing gives the editor back at once, then lets the exit play before unmounting: the beam's
+  // own fade-out (0.5 s in border-beam) from compose, the card's fade from review.
+  const closeTimer = useRef(0);
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
   const finish = (outcome: "applied" | "discarded") => {
+    if (closing) return;
     stopListening();
     abortRef.current?.abort();
     if (outcome === "applied") commitPreview(editor);
     else restoreBase(editor, base);
-    onClose();
+    setClosing(true);
+    ui.set({ aiActive: false });
+    editor.setEditable(wasEditable);
+    onLeave();
+    const exit =
+      phase === "review" ? (reduced ? DUR.reduced : DUR.menuOut) : reduced ? 0 : DUR.beamFade;
+    closeTimer.current = window.setTimeout(onClose, exit);
     announce(outcome === "applied" ? "AI changes applied" : "AI closed, document unchanged");
     requestAnimationFrame(() => editor.commands.focus());
   };
@@ -293,7 +325,7 @@ export default function AiTakeover({
   useEffect(() => () => recRef.current?.stop(), []);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key !== "Escape") return;
+    if (e.key !== "Escape" || closing) return;
     e.preventDefault();
     e.stopPropagation();
     if (phase === "working") stopWorking();
@@ -308,6 +340,7 @@ export default function AiTakeover({
 
   const panel = (
     <div
+      ref={panelRef}
       className="cx-ai-panel"
       data-phase={phase}
       style={composing || phase === "error" ? { minHeight } : undefined}
@@ -447,17 +480,18 @@ export default function AiTakeover({
     </div>
   );
 
-  const beamOn = composing && visible;
+  const beamOn = composing && visible && !closing;
   return (
     <div
       ref={rootRef}
       className="cx-ai"
       data-phase={phase}
+      data-closing={(closing && phase === "review") || undefined}
       role="region"
       aria-label="AI"
       onKeyDown={onKeyDown}
     >
-      {panel}
+      {closing && phase !== "review" ? null : panel}
       {/* The beam rides the whole editor's edge, not a box inside it (DESIGN.md "AI takeover").
           It is an overlay in the editor frame, so nothing in the editor remounts. */}
       {frame &&
@@ -465,7 +499,7 @@ export default function AiTakeover({
           <div
             className="cx-ai-frame"
             aria-hidden
-            data-static-glow={(reduced && composing) || undefined}
+            data-static-glow={(reduced && composing && !closing) || undefined}
             data-error={phase === "error" || undefined}
           >
             {!reduced && (

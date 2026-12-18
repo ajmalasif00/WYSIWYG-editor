@@ -144,14 +144,16 @@ Both themes. Quote: left rule and muted text. Callout: tinted surface with icon 
 
 | Moment | Motion |
 | --- | --- |
-| Menu or dropdown open | Fade and scale 0.98 to 1 from the trigger's edge |
+| Menu or dropdown open | Fade and scale 0.98 to 1 from the trigger's edge; closing uses the same curve |
+| "/" menu open | Appears at once: typing opens it, and nothing animates on the typing path |
+| Tooltip | Fades in; later tooltips along the same toolbar appear at once |
 | Selection bar appears | Fade and rise 4 px |
 | Toolbar overflow | Items fade as they move to or from "More" |
 | Block inserted | Fade and rise 4 px |
 | Drag start | Block lifts with shadow, handle highlights |
 | Drag over | Drop indicator line slides to the nearest slot |
 | Drop | Block settles with a short ease-out |
-| AI takeover | See below |
+| AI takeover | See below. Review card rises in as the document fades back; on close the editor returns at once while the beam fades out |
 
 Drag reorder is the only place that may need Motion's layout features. Everything else uses CSS or the Web Animations API.
 

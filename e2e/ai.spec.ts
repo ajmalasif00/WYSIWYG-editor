@@ -135,6 +135,47 @@ test.describe("AI takeover controls", () => {
     await expect(page.getByRole("region", { name: "AI" })).toHaveCount(0);
   });
 
+  test("closing fades the beam out, gives the editor back at once, then unmounts", async ({
+    page,
+  }) => {
+    await open(page);
+    await setDoc(page, "<p>Keep me</p>");
+    await aiButton(page).click();
+    await expect(page.locator(".cx-ai-frame [data-beam][data-active]")).toHaveCount(1);
+    await page.getByRole("button", { name: "Cancel" }).click();
+    // At once: the document is back and editable, the prompt is gone, the button is released.
+    await expect(page.locator(".cx-content")).toBeVisible();
+    await expect(page.locator(".cx-content")).toHaveAttribute("contenteditable", "true");
+    await expect(page.getByRole("textbox", { name: "AI prompt" })).toHaveCount(0);
+    await expect(aiButton(page)).toHaveAttribute("aria-pressed", "false");
+    // The beam is still there, fading (inactive), then everything unmounts.
+    await expect(page.locator(".cx-ai-frame [data-beam]:not([data-active])")).toHaveCount(1);
+    await expect(page.locator(".cx-ai-frame")).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "AI" })).toHaveCount(0);
+    expect(await html(page)).toBe("<p>Keep me</p>");
+  });
+
+  test("the review card rises in and the document fades back", async ({ page }) => {
+    await open(page);
+    await setDoc(page, "<p>Alpha beta gamma</p>");
+    await page.evaluate(() => {
+      (window as unknown as { __anims: string[] }).__anims = [];
+      const orig = Element.prototype.animate;
+      Element.prototype.animate = function (frames, opts) {
+        (window as unknown as { __anims: string[] }).__anims.push(this.className);
+        return orig.call(this, frames, opts);
+      };
+    });
+    await aiButton(page).click();
+    const field = page.getByRole("textbox", { name: "AI prompt" });
+    await field.fill("bold alpha");
+    await field.press("Enter");
+    await expect(page.getByRole("heading", { name: "Review AI changes" })).toBeVisible();
+    const anims = await page.evaluate(() => (window as unknown as { __anims: string[] }).__anims);
+    expect(anims.some((c) => c.includes("cx-ai-panel"))).toBe(true);
+    expect(anims.some((c) => c.includes("cx-content"))).toBe(true);
+  });
+
   test("reduced motion: static glow instead of the beam", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page);

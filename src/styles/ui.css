@@ -233,7 +233,7 @@
 }
 .cx-menu[data-state="closed"],
 .cx-pop[data-state="closed"] {
-  animation: cx-menu-out var(--compose-dur-menu-out) ease-in forwards;
+  animation: cx-menu-out var(--compose-dur-menu-out) var(--compose-ease) forwards;
 }
 
 .cx-item {
@@ -325,6 +325,10 @@
   font: 500 12px/1 var(--compose-font);
   box-shadow: var(--compose-shadow-menu);
   animation: cx-fade-in var(--compose-dur-menu-in) var(--compose-ease);
+}
+/* Moving along the toolbar, later tooltips open without the delay: they appear at once too. */
+.cx-tip[data-state="instant-open"] {
+  animation: none;
 }
 .cx-tip kbd {
   font: 400 12px/1 var(--compose-font);
@@ -493,6 +497,10 @@
   width: 300px;
   max-height: 360px;
 }
+/* Typing "/" opens it: on the typing path, so it appears at once (CLAUDE.md hard rule 6). */
+.cx-menu.cx-slash[data-state="open"] {
+  animation: none;
+}
 .cx-slash .cx-item {
   min-height: 40px;
 }
@@ -584,7 +592,7 @@
   pointer-events: none;
   opacity: 0;
   transition:
-    transform 120ms var(--compose-ease),
+    transform var(--compose-dur-slide) var(--compose-ease),
     opacity var(--compose-dur-hover) ease-out;
 }
 .cx-drop-line[data-visible] {
@@ -736,6 +744,7 @@
   user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  transition: transform var(--compose-dur-hover) ease-out;
 }
 .cx-ai-btn:hover {
   background: var(--compose-ai-btn-bg-hover);
@@ -743,6 +752,10 @@
 .cx-ai-btn:active,
 .cx-ai-btn[aria-pressed="true"] {
   background: var(--compose-ai-btn-bg-active);
+}
+/* Press feedback, as every other button. */
+.cx-ai-btn:active {
+  transform: scale(0.96);
 }
 .cx-ai-btn:focus-visible {
   outline: 2px solid var(--compose-focus);
@@ -799,10 +812,10 @@
 .cx-ai-btn[data-resting]::before {
   opacity: 0;
   animation-play-state: paused;
-  transition: opacity 300ms ease-out;
+  transition: opacity var(--compose-dur-wash-rest) ease-out;
 }
 .cx-ai-btn::before {
-  transition: opacity 600ms ease-out;
+  transition: opacity var(--compose-dur-wash-wake) ease-out;
 }
 @keyframes cx-ai-wash-hue {
   from {
@@ -912,6 +925,9 @@
   }
   .cx-ai-btn:hover .cx-ai-btn-sparks i {
     animation: none;
+  }
+  .cx-ai-btn:active {
+    transform: none;
   }
 }
 @media (forced-colors: active) {
@@ -1138,6 +1154,11 @@
 .cx-ai-item-error {
   color: var(--compose-danger);
 }
+/* Closing from review: the card fades out before it unmounts. */
+.cx-ai[data-closing] {
+  animation: cx-menu-out var(--compose-dur-menu-out) var(--compose-ease) forwards;
+  pointer-events: none;
+}
 @keyframes cx-takeover-in {
   from {
     opacity: 0;
@@ -1152,6 +1173,9 @@
 @media (prefers-reduced-motion: reduce) {
   .cx-ai {
     animation: cx-fade-in 80ms linear;
+  }
+  .cx-ai[data-closing] {
+    animation: cx-fade-out 80ms linear forwards;
   }
   .cx-ai-dot {
     animation: none;

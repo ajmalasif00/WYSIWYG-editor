@@ -13,10 +13,15 @@ export const DUR = {
   menuOut: 100,
   panel: 220,
   takeover: 320,
+  slide: 120,
+  settle: 180,
+  /** border-beam's own fade-out when `active` turns false (beam-fade-out 0.5s). */
+  beamFade: 500,
   reduced: 80,
 } as const;
 
 export const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+/** Mirrors `--compose-ease-out`. */
 export const EASE_OUT = "cubic-bezier(0.2, 0, 0, 1)";
 
 export function prefersReducedMotion(): boolean {
@@ -66,5 +71,9 @@ export const settle = (el: Element) =>
       { opacity: 0.6, transform: "translateY(-3px) scale(1.01)" },
       { opacity: 1, transform: "none" },
     ],
-    { duration: 180, easing: EASE_OUT },
+    { duration: DUR.settle, easing: EASE_OUT },
   );
+
+/** Catalogue: "Panels: fade in" (the document returning after the AI takeover). */
+export const fadeIn = (el: Element, duration: number = DUR.panel) =>
+  play(el, [{ opacity: 0 }, { opacity: 1 }], { duration });
