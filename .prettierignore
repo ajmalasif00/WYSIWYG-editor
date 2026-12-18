@@ -7,3 +7,6 @@ coverage
 
 # Specs and docs are hand-written; do not reformat
 *.md
+
+# Local tool caches
+.impeccable

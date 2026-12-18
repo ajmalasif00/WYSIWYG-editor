@@ -4,7 +4,7 @@ Every function the editor must ship, one row each. The `ID` column is the comman
 
 > **Source.** `docs/audit-brief.md` (the existing editor's audit) was not in the repository when this was built. This inventory is derived from `DESIGN.md` ("Categories", "Selection bar", "Block menu", "Table bar", "Document"). When the audit arrives, diff it against this list and add anything missing.
 
-Status key: **Model** = works from code and keyboard with unit tests (Step 3). **Done** = works from code (model, Step 3), the registry (Step 4) and its surfaces (Steps 5–8), with unit and end-to-end tests. **Stub** = registered and reachable from its surface, implementation arrives in the step named. The AI column becomes live in Step 10. Surfaces: T = top bar, S = selection bar, / = slash and Insert menus, B = block menu, Tb = table bar, AI = callable by AI.
+Status key: **Model** = works from code and keyboard with unit tests (Step 3). **Done** = works from code (model, Step 3), the registry (Step 4) and its surfaces (Steps 5–8), with unit and end-to-end tests. **Stub** = registered and reachable from its surface, implementation arrives in the step named. Step 12 re-checked every row through the accessibility, cross-browser (Chromium, WebKit) and touch suites; see `docs/decisions/005-hardening.md`. Surfaces: T = top bar, S = selection bar, / = slash and Insert menus, B = block menu, Tb = table bar, AI = callable by AI.
 
 ## Text
 

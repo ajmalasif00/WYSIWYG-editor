@@ -1,7 +1,13 @@
 {
-  "$comment": "Gzipped first-load budgets in KB per route. Provisional until Step 1 sets the editor chunk budget from measurements.",
+  "$comment": "Budgets checked in CI. routes: gzipped first-load KB per route (scripts/size.mjs). runtime: DESIGN.md performance targets measured on a production build (scripts/perf-budget.mjs). editorJsKb: decision 005 (229.4 KB measured at Step 12 + ~9%; 001 set 160 KB for the engine alone).",
   "routes": {
     "/": { "js": 200, "css": 20 },
     "/playground": { "js": 200, "css": 20 }
+  },
+  "runtime": {
+    "editorJsKb": 250,
+    "typingP95Ms": 16,
+    "typingCpuMs": 16,
+    "inpMs": 200
   }
 }
