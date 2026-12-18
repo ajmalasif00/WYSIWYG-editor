@@ -104,6 +104,8 @@ export const ai: AiProvider = {
 | `pnpm size`      | Build, then check page sizes against the budget                |
 | `pnpm perf`      | Build, then check editor size, typing speed and responsiveness |
 
+On every push to `main` and every pull request, GitHub Actions runs the checks and the browser tests in Chromium, Firefox and WebKit.
+
 Before the first `pnpm e2e` or `pnpm perf`, install the test browsers with `pnpm exec playwright install`. The limits are in [size-budget.json](size-budget.json).
 
 ## Project layout
@@ -125,7 +127,6 @@ To add a command, define it in `src/registry`, then list it in [docs/parity.md](
 
 ## Known limits
 
-- Firefox has not been verified yet. Development testing covers Chromium and WebKit.
 - The function list was derived from the design spec, because the audit of the editor this replaces has not been added yet ([docs/audit-brief.md](docs/audit-brief.md)).
 - There are no output adapters for email or WhatsApp yet.
 
