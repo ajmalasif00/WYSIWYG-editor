@@ -161,7 +161,14 @@ export const Embed = Node.create({
   parseHTML: () => [
     {
       tag: "div[data-embed]",
-      getAttrs: (el) => ({ src: el.querySelector("iframe")?.getAttribute("src") ?? null }),
+      getAttrs: (el) => {
+        const frame = el.querySelector("iframe");
+        const title = frame?.getAttribute("title");
+        return {
+          src: frame?.getAttribute("src") ?? null,
+          title: title && title !== "Embedded content" ? title : null,
+        };
+      },
     },
   ],
   renderHTML: ({ node }) => [

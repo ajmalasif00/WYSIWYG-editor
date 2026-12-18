@@ -101,12 +101,12 @@ Status key: **Model** = works from code and keyboard with unit tests (Step 3). *
 | --- | --- | --- | --- | --- | --- |
 | `undo` | Undo | Mod-Z | | T AI | Done |
 | `redo` | Redo | Mod-Shift-Z | | T AI | Done |
-| `importHtml` | Import HTML | | | T | Stub (Step 11) |
-| `importMarkdown` | Import Markdown | | | T | Stub (Step 11) |
-| `exportHtml` | Export HTML | | | T | Stub (Step 11) |
-| `exportMarkdown` | Export Markdown | | | T | Stub (Step 11) |
-| `exportPdf` | Export PDF | | | T | Stub (Step 11) |
-| `exportImage` | Export image | | | T | Stub (Step 11) |
+| `importHtml` | Import HTML | | | T | Done |
+| `importMarkdown` | Import Markdown | | | T | Done |
+| `exportHtml` | Export HTML | | | T | Done |
+| `exportMarkdown` | Export Markdown | | | T | Done |
+| `exportPdf` | Export PDF | | | T | Done |
+| `exportImage` | Export image | | | T | Done |
 
 ## AI targeting
 
