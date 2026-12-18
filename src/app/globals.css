@@ -1,11 +1,16 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/base.css";
 
-/* Theme tokens (--compose-*) arrive in Step 2 via src/styles/tokens.css. */
-
+/* Tailwind colour utilities map to tokens, so classes never carry raw colours. */
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-}
-
-body {
-  font-family: var(--font-sans);
+  --font-sans: var(--compose-font);
+  --color-bg: var(--compose-bg);
+  --color-surface: var(--compose-surface);
+  --color-surface-2: var(--compose-surface-2);
+  --color-line: var(--compose-border);
+  --color-fg: var(--compose-fg);
+  --color-fg-muted: var(--compose-fg-muted);
+  --color-accent-text: var(--compose-accent-text);
+  --color-accent-subtle: var(--compose-accent-subtle);
 }

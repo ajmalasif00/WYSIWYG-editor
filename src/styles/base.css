@@ -1,0 +1,26 @@
+/* Base styles shared by the editor and the playground. Tokens only. */
+html {
+  background: var(--compose-bg);
+  color: var(--compose-fg);
+  font-family: var(--compose-font);
+}
+
+:focus-visible {
+  outline: 2px solid var(--compose-focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--compose-selection);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 80ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 80ms !important;
+    scroll-behavior: auto !important;
+  }
+}

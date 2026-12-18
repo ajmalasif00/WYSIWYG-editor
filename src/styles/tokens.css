@@ -1,0 +1,152 @@
+/*
+ * Compose design tokens. The only place colours are defined (hard rule 3).
+ *
+ * Each token falls back to the host dashboard's variable where one exists
+ * (shadcn naming: --background, --card, --foreground, ...). Values are the
+ * proposed ones from DESIGN.md. Host variables must be full colour values
+ * (shadcn v4 style), not bare HSL triplets.
+ *
+ * Dark values apply under `.dark` (shadcn convention, to be confirmed).
+ * Content palettes (text colour, highlight, callout) are editor-only and
+ * defined per theme so every pair keeps 4.5:1.
+ */
+
+:root {
+  /* Surfaces and text */
+  --compose-bg: var(--background, #f8f8f8);
+  --compose-surface: var(--card, #ffffff);
+  --compose-surface-2: var(--muted, #f8f8f8);
+  --compose-border: var(--border, #e6e6e6);
+  --compose-fg: var(--foreground, #18181b);
+  --compose-fg-muted: var(--muted-foreground, #666666);
+  --compose-placeholder: #6f6f6f;
+
+  /* Accent */
+  --compose-accent: #00a67e;
+  --compose-accent-solid: #007c62;
+  --compose-on-accent: #ffffff;
+  --compose-accent-subtle: #d0fbe8;
+  --compose-accent-text: #007c62;
+  --compose-danger: var(--destructive, #c4281c);
+  --compose-danger-subtle: #fdecea;
+  --compose-focus: var(
+    --ring,
+    #00997a
+  ); /* DESIGN.md proposes #00a67e: 2.93:1 on #f8f8f8, below 3:1 */
+  --compose-selection: #b8f0dc;
+
+  /* Elevation */
+  --compose-shadow-menu: 0 8px 24px #0000001f;
+  --compose-shadow-lift: 0 12px 32px #00000029;
+  --compose-overlay: #18181b14;
+
+  /* AI beam */
+  --compose-beam-a: #00a67e;
+  --compose-beam-b: #3b82f6;
+  --compose-beam-c: #a855f7;
+
+  /* Text colour palette (on surface) */
+  --compose-text-gray: #5c5c66;
+  --compose-text-red: #c4281c;
+  --compose-text-orange: #b4500a;
+  --compose-text-yellow: #8a6300;
+  --compose-text-green: #047857;
+  --compose-text-blue: #1d4ed8;
+  --compose-text-purple: #7e22ce;
+  --compose-text-pink: #be185d;
+
+  /* Highlight palette (behind fg text) */
+  --compose-hl-gray: #e4e4e7;
+  --compose-hl-red: #fecaca;
+  --compose-hl-orange: #fed7aa;
+  --compose-hl-yellow: #fef08a;
+  --compose-hl-green: #bbf7d0;
+  --compose-hl-blue: #bfdbfe;
+  --compose-hl-purple: #e9d5ff;
+  --compose-hl-pink: #fbcfe8;
+
+  /* Callout tints (behind fg text) */
+  --compose-callout-info: #eff6ff;
+  --compose-callout-success: #ecfdf5;
+  --compose-callout-warning: #fffbeb;
+  --compose-callout-danger: #fef2f2;
+
+  /* Shape and size */
+  --compose-radius-control: 6px;
+  --compose-radius-menu: 8px;
+  --compose-radius-card: 12px;
+  --compose-control-h: 32px;
+
+  /* Type */
+  --compose-font: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --compose-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Motion (DESIGN.md "Timing and easing") */
+  --compose-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --compose-dur-hover: 100ms;
+  --compose-dur-menu-in: 160ms;
+  --compose-dur-menu-out: 100ms;
+  --compose-dur-panel: 220ms;
+  --compose-dur-takeover: 320ms;
+
+  color-scheme: light;
+}
+
+.dark {
+  --compose-bg: var(--background, #0f0f10);
+  --compose-surface: var(--card, #17181a);
+  --compose-surface-2: var(--muted, #1f2023);
+  --compose-border: var(--border, #ffffff1f);
+  --compose-fg: var(--foreground, #f4f4f5);
+  --compose-fg-muted: var(--muted-foreground, #a1a1aa);
+  --compose-placeholder: #8b8b93;
+
+  --compose-accent: #00a67e;
+  --compose-accent-solid: #00a67e;
+  --compose-on-accent: #06231b;
+  --compose-accent-subtle: #0b3b2e;
+  --compose-accent-text: #4fd6ad;
+  --compose-danger: var(--destructive, #ff6b5e);
+  --compose-danger-subtle: #3a1714;
+  --compose-focus: var(--ring, #4fd6ad);
+  --compose-selection: #145243;
+
+  --compose-shadow-menu: 0 8px 24px #00000066;
+  --compose-shadow-lift: 0 12px 32px #00000080;
+  --compose-overlay: #00000066;
+
+  --compose-beam-a: #4fd6ad;
+  --compose-beam-b: #7aa7ff;
+  --compose-beam-c: #c08bff;
+
+  --compose-text-gray: #a1a1aa;
+  --compose-text-red: #ff8a80;
+  --compose-text-orange: #fdba74;
+  --compose-text-yellow: #fde047;
+  --compose-text-green: #6ee7b7;
+  --compose-text-blue: #93c5fd;
+  --compose-text-purple: #d8b4fe;
+  --compose-text-pink: #f9a8d4;
+
+  --compose-hl-gray: #3f3f46;
+  --compose-hl-red: #7f1d1d;
+  --compose-hl-orange: #7c2d12;
+  --compose-hl-yellow: #5c4a00;
+  --compose-hl-green: #14532d;
+  --compose-hl-blue: #1e3a8a;
+  --compose-hl-purple: #4c1d95;
+  --compose-hl-pink: #831843;
+
+  --compose-callout-info: #172033;
+  --compose-callout-success: #0f2a22;
+  --compose-callout-warning: #2a2310;
+  --compose-callout-danger: #2c1515;
+
+  color-scheme: dark;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --compose-control-h: 44px;
+  }
+}
