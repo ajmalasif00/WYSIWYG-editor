@@ -1,5 +1,6 @@
 // Import and export (Step 11). Loaded on first use by the document commands (hard rule 5).
 import type { Editor } from "@tiptap/core";
+import { closeHistory } from "@tiptap/pm/history";
 import { documentHtml, fileBase, htmlToImport } from "./html";
 import { documentPng } from "./image";
 import { toMarkdown } from "./markdown";
@@ -20,14 +21,32 @@ export function download(name: string, blob: Blob) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-/** Import replaces the document in one undoable step. */
+/**
+ * Import replaces the document in one undoable step of its own: the history group is closed
+ * before and after, so neither an edit just before nor typing just after merges into it
+ * (prosemirror-history otherwise groups changes made within 500 ms).
+ */
+function replaceDocument(editor: Editor, html: string): boolean {
+  const ok = editor
+    .chain()
+    .focus()
+    .command(({ tr }) => {
+      closeHistory(tr);
+      return true;
+    })
+    .setContent(html, { emitUpdate: true })
+    .run();
+  if (ok) editor.view.dispatch(closeHistory(editor.state.tr));
+  return ok;
+}
+
 export function importHtml(editor: Editor, content: string): boolean {
-  return editor.chain().focus().setContent(htmlToImport(content), { emitUpdate: true }).run();
+  return replaceDocument(editor, htmlToImport(content));
 }
 
 export async function importMarkdown(editor: Editor, content: string): Promise<boolean> {
   const { markdownToHtml } = await import("./markdownParse");
-  return editor.chain().focus().setContent(markdownToHtml(content), { emitUpdate: true }).run();
+  return replaceDocument(editor, markdownToHtml(content));
 }
 
 export async function exportHtml(editor: Editor): Promise<boolean> {

@@ -176,3 +176,21 @@ describe("Import and export round trips (Step 11)", () => {
     expect(html).not.toContain("onerror");
   });
 });
+
+describe("Import is its own undo step", () => {
+  it("does not merge with an edit made just before, or typing just after", async () => {
+    const { importHtml } = await import("./index");
+    const e = createTestEditor("<p>original</p>");
+    e.chain().setContent("<p>replaced</p>").run(); // within prosemirror-history's 500 ms window
+    importHtml(e, "<p>imported</p>");
+    e.chain()
+      .insertContentAt(e.state.doc.content.size - 1, "!")
+      .run();
+    expect(e.getText()).toBe("imported!");
+    e.commands.undo();
+    expect(e.getText()).toBe("imported");
+    e.commands.undo();
+    expect(e.getText()).toBe("replaced");
+    e.destroy();
+  });
+});
