@@ -131,3 +131,5 @@ At the owner's request the editor beam travels 10× slower so it stays in the ba
 Then 30% faster, also at the owner's request: 15.1 s a lap composing, 8.5 s working.
 
 Then 30% faster again: 11.6 s a lap composing, 6.5 s working.
+
+Then 30% faster again: 8.9 s a lap composing, 5 s working.
