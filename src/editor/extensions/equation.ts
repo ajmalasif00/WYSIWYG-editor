@@ -14,10 +14,11 @@ declare module "@tiptap/core" {
 export const EDIT_NODE_EVENT = "compose:edit-node";
 export type EditNodeDetail = { pos: number; type: string };
 
-type Katex = typeof import("katex");
+type Katex = { renderToString: (tex: string, options?: Record<string, unknown>) => string };
 let katexPromise: Promise<Katex> | null = null;
 /** KaTeX loads on first render of an equation (hard rule 5). MathML output needs no CSS or fonts. */
-const loadKatex = () => (katexPromise ??= import("katex").then((m) => (m.default ?? m) as Katex));
+export const loadKatex = () =>
+  (katexPromise ??= import("katex").then((m) => (m.default ?? m) as Katex));
 
 export function renderLatex(katex: Katex, latex: string, displayMode: boolean): string {
   return katex.renderToString(latex || "\\square", {

@@ -85,6 +85,8 @@ import { defineCommand, type AnyCommand, type Command } from "./types";
 
 const chain = (e: Editor) => e.chain().focus();
 const inTable = (e: Editor) => e.isActive("table");
+const isSelected = (e: Editor, type: string) =>
+  e.state.selection instanceof NodeSelection && e.state.selection.node.type.name === type;
 const can = (e: Editor) => e.can().chain().focus();
 
 const mark = (
@@ -219,12 +221,27 @@ const textCommands: AnyCommand[] = [
     surfaces: ["topbar", "selection"],
     group: "link",
     input: "link",
-    description: "Link the selected text to a URL, or pass null to remove the link.",
-    args: s.object({ href: s.nullable(s.string({ format: "url", maxLength: 2048 })) }),
-    run: ({ editor }, { href }) =>
-      href
-        ? chain(editor).extendMarkRange("link").setLink({ href }).run()
-        : chain(editor).extendMarkRange("link").unsetLink().run(),
+    description:
+      "Link the selected text to a URL, or pass null to remove the link. With no selection, inserts `text` (or the URL) as a link.",
+    args: s.object({
+      href: s.nullable(s.string({ format: "url", maxLength: 2048 })),
+      text: s.optional(
+        s.string({ maxLength: 500, description: "Link text when nothing is selected" }),
+      ),
+    }),
+    run: ({ editor }, { href, text }) => {
+      if (!href) return chain(editor).extendMarkRange("link").unsetLink().run();
+      if (editor.state.selection.empty && !editor.isActive("link")) {
+        return chain(editor)
+          .insertContent({
+            type: "text",
+            text: text || href,
+            marks: [{ type: "link", attrs: { href } }],
+          })
+          .run();
+      }
+      return chain(editor).extendMarkRange("link").setLink({ href }).run();
+    },
     isActive: (e) => e.isActive("link"),
   }),
   mark("inlineCode", "Inline code", "code", Code, (e) => chain(e).toggleCode().run(), {
@@ -583,9 +600,12 @@ const insertCommands: AnyCommand[] = [
     insertGroup: "Advanced",
     keywords: ["math", "latex", "formula", "katex", "$$"],
     input: "equation",
-    description: "Insert a display equation written in LaTeX.",
+    description: "Insert a display equation written in LaTeX, or change the selected one.",
     args: s.object({ latex: s.string({ maxLength: 5000, description: "LaTeX source" }) }),
-    run: ({ editor }, { latex }) => chain(editor).insertBlockEquation(latex).run(),
+    run: ({ editor }, { latex }) =>
+      isSelected(editor, "blockEquation")
+        ? chain(editor).updateEquation(latex).run()
+        : chain(editor).insertBlockEquation(latex).run(),
   }),
   insert({
     id: "tableOfContents",
@@ -614,9 +634,12 @@ const insertCommands: AnyCommand[] = [
     insertGroup: "Inline",
     keywords: ["today", "calendar", "time"],
     input: "date",
-    description: "Insert a date (yyyy-mm-dd). Defaults to today.",
+    description: "Insert a date (yyyy-mm-dd), or change the selected date. Defaults to today.",
     args: s.object({ date: s.optional(s.string({ format: "date" })) }),
-    run: ({ editor }, a) => chain(editor).insertDate(a?.date).run(),
+    run: ({ editor }, a) =>
+      isSelected(editor, "date") && a?.date
+        ? chain(editor).updateDate(a.date).run()
+        : chain(editor).insertDate(a?.date).run(),
   }),
   insert({
     id: "inlineEquation",
@@ -625,9 +648,13 @@ const insertCommands: AnyCommand[] = [
     insertGroup: "Inline",
     keywords: ["math", "latex", "formula", "$"],
     input: "inlineEquation",
-    description: "Insert an equation inside the line, written in LaTeX.",
+    description:
+      "Insert an equation inside the line, written in LaTeX, or change the selected one.",
     args: s.object({ latex: s.string({ maxLength: 2000, description: "LaTeX source" }) }),
-    run: ({ editor }, { latex }) => chain(editor).insertInlineEquation(latex).run(),
+    run: ({ editor }, { latex }) =>
+      isSelected(editor, "inlineEquation")
+        ? chain(editor).updateEquation(latex).run()
+        : chain(editor).insertInlineEquation(latex).run(),
   }),
 ];
 
