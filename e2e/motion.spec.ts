@@ -64,7 +64,7 @@ test.describe("Motion (Step 9)", () => {
     await page.locator(".cx-content p").dblclick();
     await expect(page.getByRole("toolbar", { name: "Selection formatting" })).toBeVisible();
     const seen = await runningProps(page);
-    await page.keyboard.press("End");
+    await page.keyboard.press("ArrowRight"); // collapses the selection (End scrolls in Safari on macOS)
     await expect(page.getByRole("toolbar", { name: "Selection formatting" })).toHaveCount(0);
     await page
       .getByRole("toolbar", { name: "Formatting", exact: true })

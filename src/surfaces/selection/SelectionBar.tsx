@@ -50,8 +50,11 @@ export function SelectionBar({ onAskAi }: { onAskAi?: () => void }) {
     const onFocus = () => setFocused(true);
     const onBlur = () => setFocused(false);
     const dom = editor.view.dom;
-    // Wait for the pointer to lift so the bar does not jump around while dragging a selection.
-    const down = (e: MouseEvent) => e.button === 0 && setMouseDown(true);
+    // Wait for a mouse button to lift so the bar does not jump around while dragging a
+    // selection. Mouse only: touch sends compatibility mouse events that can arrive unpaired
+    // (a long-press has no mouseup), which would keep the bar hidden.
+    const down = (e: PointerEvent) =>
+      e.pointerType === "mouse" && e.button === 0 && setMouseDown(true);
     const up = () => setMouseDown(false);
     // Alt+F10 moves focus into the bar (common editor convention); Esc returns.
     const key = (e: KeyboardEvent) => {
@@ -62,15 +65,17 @@ export function SelectionBar({ onAskAi }: { onAskAi?: () => void }) {
     };
     editor.on("focus", onFocus);
     editor.on("blur", onBlur);
-    dom.addEventListener("mousedown", down);
+    dom.addEventListener("pointerdown", down);
     dom.addEventListener("keydown", key);
-    window.addEventListener("mouseup", up);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
     return () => {
       editor.off("focus", onFocus);
       editor.off("blur", onBlur);
-      dom.removeEventListener("mousedown", down);
+      dom.removeEventListener("pointerdown", down);
       dom.removeEventListener("keydown", key);
-      window.removeEventListener("mouseup", up);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
     };
   }, [editor]);
 
@@ -171,8 +176,7 @@ function SelectionBarContent({
             active={state.active[id]}
             aria-pressed={id === "inlineCode" ? !!state.active[id] : undefined}
             onClick={(e) =>
-              keepKeyboardFocus(
-                { detail: e.detail, currentTarget: e.currentTarget },
+              keepKeyboardFocus({ detail: e.detail, currentTarget: e.currentTarget }, () =>
                 runFromSurface(ctx, c, { anchor: e.currentTarget }),
               )
             }
@@ -219,8 +223,7 @@ function SelectionBarContent({
                 shortcut={c.shortcut}
                 aria-pressed={!!state.active[id]}
                 onClick={(e) =>
-                  keepKeyboardFocus(
-                    { detail: e.detail, currentTarget: e.currentTarget },
+                  keepKeyboardFocus({ detail: e.detail, currentTarget: e.currentTarget }, () =>
                     runFromSurface(ctx, c),
                   )
                 }

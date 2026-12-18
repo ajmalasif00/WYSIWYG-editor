@@ -32,7 +32,9 @@ function equationView(displayMode: boolean) {
   return ({ node, getPos, editor }: NodeViewRendererProps) => {
     const dom = document.createElement(displayMode ? "div" : "span");
     dom.className = displayMode ? "cx-equation cx-equation-block" : "cx-equation";
-    dom.setAttribute("role", "button");
+    // An image with a spoken label: the visible rendering is MathML, so a button whose label
+    // differs from its text would fail label-in-name (WCAG 2.5.3). Click still opens the editor.
+    dom.setAttribute("role", "img");
     dom.tabIndex = -1;
     let latex = node.attrs.latex as string;
     const paint = () => {

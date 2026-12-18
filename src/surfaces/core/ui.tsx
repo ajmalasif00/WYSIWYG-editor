@@ -3,6 +3,8 @@ import { Check, ChevronDown, ChevronRight, type LucideIcon } from "lucide-react"
 import { DropdownMenu, Tooltip } from "radix-ui";
 import {
   forwardRef,
+  useCallback,
+  useState,
   type ComponentProps,
   type ComponentPropsWithoutRef,
   type ReactNode,
@@ -80,6 +82,35 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
 // ---------------------------------------------------------------- Menus
 
+/**
+ * A press on a menu's own trigger never counts as "outside" the menu: the trigger toggles the
+ * menu itself. Without this, reopening a menu during its close animation failed: the trigger
+ * reopened it, then the still-mounted layer saw the same press as outside and closed it again.
+ */
+type OutsideEvent = Parameters<
+  NonNullable<ComponentProps<typeof DropdownMenu.Content>["onInteractOutside"]>
+>[0];
+function useTriggerGuard(
+  forwarded: ((el: HTMLDivElement | null) => void) | undefined,
+  onInteractOutside: ((e: OutsideEvent) => void) | undefined,
+) {
+  const [node, setNode] = useState<HTMLDivElement | null>(null);
+  const ref = useCallback(
+    (el: HTMLDivElement | null) => {
+      setNode(el);
+      forwarded?.(el);
+    },
+    [forwarded],
+  );
+  const guard = (e: OutsideEvent) => {
+    const target = e.detail.originalEvent.target;
+    if (node?.id && target instanceof Element && target.closest(`[aria-controls="${node.id}"]`))
+      return e.preventDefault();
+    onInteractOutside?.(e);
+  };
+  return { ref, onInteractOutside: guard };
+}
+
 export function MenuContent({
   children,
   label,
@@ -87,14 +118,20 @@ export function MenuContent({
   align = "start",
   side = "bottom",
   className,
+  ref: forwarded,
+  onInteractOutside,
   ...rest
-}: ComponentProps<typeof DropdownMenu.Content> & {
+}: Omit<ComponentProps<typeof DropdownMenu.Content>, "ref"> & {
   label?: string;
   container?: HTMLElement | null;
+  /** Callback ref to the menu element (used as a portal container for submenus). */
+  ref?: (el: HTMLDivElement | null) => void;
 }) {
+  const guard = useTriggerGuard(forwarded, onInteractOutside);
   return (
     <DropdownMenu.Portal container={container ?? undefined}>
       <DropdownMenu.Content
+        {...guard}
         className={["cx-menu", className].filter(Boolean).join(" ")}
         align={align}
         side={side}
@@ -176,6 +213,7 @@ export function SubMenu({
   children: ReactNode;
   container?: HTMLElement | null;
 }) {
+  const guard = useTriggerGuard(undefined, undefined);
   return (
     <DropdownMenu.Sub>
       <DropdownMenu.SubTrigger className="cx-item">
@@ -184,6 +222,7 @@ export function SubMenu({
       </DropdownMenu.SubTrigger>
       <DropdownMenu.Portal container={container ?? undefined}>
         <DropdownMenu.SubContent
+          {...guard}
           className="cx-menu"
           sideOffset={4}
           collisionPadding={8}

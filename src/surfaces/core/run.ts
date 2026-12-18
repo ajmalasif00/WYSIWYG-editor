@@ -90,13 +90,14 @@ export async function runFromSurface(
  */
 export function keepKeyboardFocus(
   e: { detail: number; currentTarget: HTMLElement },
-  run: Promise<unknown>,
+  start: () => Promise<unknown>,
 ) {
-  if (e.detail !== 0) return;
+  if (e.detail !== 0) return void start();
   const btn = e.currentTarget;
   const root = btn.closest(".cx-root");
   const doc = root?.querySelector<HTMLElement>(".ProseMirror");
-  if (!doc) return;
+  if (!doc) return void start();
+  // Armed before the command starts: WebKit focuses the document synchronously inside it.
   // Commands call Tiptap's focus(), which lands a frame later. While the command settles, any focus
   // the document takes goes straight back to whatever chrome element lost it (usually this button,
   // or a sibling the user has already arrowed to).
@@ -108,5 +109,5 @@ export function keepKeyboardFocus(
   };
   doc.addEventListener("focus", bounce);
   const stop = () => doc.removeEventListener("focus", bounce);
-  void run.finally(() => requestAnimationFrame(() => requestAnimationFrame(stop)));
+  void start().finally(() => requestAnimationFrame(() => requestAnimationFrame(stop)));
 }

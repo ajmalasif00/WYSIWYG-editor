@@ -256,12 +256,56 @@
   flex: 1;
   min-width: 0;
 }
+/* To-do checkbox: a 24px target (WCAG 2.2 target size) drawing a 16px box inside it.
+   The fill is clipped to the content box; the border is an inset outline. */
+.cx-content ul[data-type="taskList"] li > label {
+  margin-inline-start: -4px;
+}
 .cx-content ul[data-type="taskList"] input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
+  appearance: none;
+  position: relative;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
   margin: 0;
-  accent-color: var(--compose-accent-solid);
+  border-radius: 7px;
+  background: transparent content-box;
+  outline: 1.5px solid var(--compose-fg-muted);
+  outline-offset: -5.5px;
   cursor: pointer;
+}
+.cx-content ul[data-type="taskList"] input[type="checkbox"]:checked {
+  background-color: var(--compose-accent-solid);
+  outline-color: var(--compose-accent-solid);
+}
+.cx-content ul[data-type="taskList"] input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 9.5px;
+  top: 7px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--compose-on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.cx-content ul[data-type="taskList"] input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--compose-focus);
+  outline-offset: -2px;
+}
+@media (forced-colors: active) {
+  .cx-content ul[data-type="taskList"] input[type="checkbox"] {
+    outline-color: CanvasText;
+  }
+  .cx-content ul[data-type="taskList"] input[type="checkbox"]:checked {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    outline-color: Highlight;
+  }
+  .cx-content ul[data-type="taskList"] input[type="checkbox"]:checked::after {
+    border-color: HighlightText;
+  }
 }
 .cx-content ul[data-type="taskList"] li[data-checked="true"] > div {
   color: var(--compose-fg-muted);
@@ -648,8 +692,17 @@
 
 @media (pointer: coarse) {
   .cx-content ul[data-type="taskList"] input[type="checkbox"] {
-    width: 22px;
-    height: 22px;
+    width: 44px;
+    height: 44px;
+    padding: 12px;
+    margin-block: -10px;
+    margin-inline: -10px -6px;
+    outline-offset: -13.5px;
+    border-radius: 15px;
+  }
+  .cx-content ul[data-type="taskList"] input[type="checkbox"]:checked::after {
+    left: 17.5px;
+    top: 15px;
   }
   .cx-content {
     padding-inline-start: max(44px, 6cqi);

@@ -64,7 +64,8 @@ function CmdButton({
       disabled={state.enabled[id] === false || !state.editable}
       onClick={(e) => {
         const ev = { detail: e.detail, currentTarget: e.currentTarget };
-        keepKeyboardFocus(ev, runFromSurface(ctx, c, { anchor: e.currentTarget }));
+        const anchor = e.currentTarget;
+        keepKeyboardFocus(ev, () => runFromSurface(ctx, c, { anchor }));
       }}
     />
   );

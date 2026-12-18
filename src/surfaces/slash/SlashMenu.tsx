@@ -42,11 +42,11 @@ export function SlashMenu({
     if (!open) {
       dom.removeAttribute("aria-activedescendant");
       dom.removeAttribute("aria-controls");
-      dom.setAttribute("aria-expanded", "false");
       return;
     }
+    // aria-expanded is not allowed on a textbox (ARIA 1.2), so the open state is carried by
+    // aria-controls + aria-activedescendant and the announcement below.
     dom.setAttribute("aria-controls", listId);
-    dom.setAttribute("aria-expanded", "true");
     if (items.length) dom.setAttribute("aria-activedescendant", optionId(index));
     else dom.removeAttribute("aria-activedescendant");
     // eslint-disable-next-line react-hooks/exhaustive-deps

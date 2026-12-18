@@ -26,7 +26,7 @@ import { createStore } from "@/surfaces/core/store";
 import { runFromSurface } from "@/surfaces/core/run";
 import { TopBar } from "@/surfaces/topbar/TopBar";
 import { SelectionBar } from "@/surfaces/selection/SelectionBar";
-import { TableBar } from "@/surfaces/table/TableBar";
+import { TableBarSlot } from "@/surfaces/table/TableBarSlot";
 import { BlockHandle } from "@/surfaces/block/BlockHandle";
 import { InputLayer } from "@/surfaces/inputs/InputLayer";
 import { SlashMenu } from "@/surfaces/slash/SlashMenu";
@@ -138,7 +138,6 @@ export function ComposeEditor({
         role: "textbox",
         "aria-multiline": "true",
         "aria-label": label,
-        "aria-expanded": "false",
         spellcheck: "true",
       },
       handleClickOn: (view, _pos, node, nodePos) => {
@@ -271,7 +270,7 @@ export function ComposeEditor({
                   {editable && (
                     <>
                       <SelectionBar onAskAi={ai ? askAi : undefined} />
-                      <TableBar />
+                      <TableBarSlot />
                       <SlashMenu
                         store={slash}
                         onPick={(c) => {

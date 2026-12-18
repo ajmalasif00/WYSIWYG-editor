@@ -86,6 +86,23 @@ test.describe("Top bar (Step 5)", () => {
   });
 });
 
+test("a menu reopened during its close animation stays open (Step 12 regression)", async ({
+  page,
+}) => {
+  await open(page);
+  const more = page
+    .getByRole("toolbar", { name: "Formatting", exact: true })
+    .getByRole("button", { name: /^More/ });
+  await more.click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  // Pressing elsewhere starts the close animation; reopen before it ends.
+  await page.locator(".cx-content p").first().click();
+  await more.click({ force: true });
+  await expect(page.locator('[role="menu"][data-state="open"]')).toHaveCount(1);
+  await page.waitForTimeout(400);
+  await expect(page.locator('[role="menu"][data-state="open"]')).toHaveCount(1);
+});
+
 test.describe("Selection bar (Step 6)", () => {
   test("appears over selected text with the DESIGN.md set and stays inside the viewport near edges", async ({
     page,

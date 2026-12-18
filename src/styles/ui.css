@@ -552,7 +552,7 @@
 @media (pointer: coarse) {
   .cx-handle .cx-btn {
     --cx-btn-h: 44px;
-    min-width: 32px;
+    min-width: 44px;
   }
   .cx-handle .cx-handle-plus {
     display: none;
