@@ -1,0 +1,7 @@
+{
+  "$comment": "Gzipped first-load budgets in KB per route. Provisional until Step 1 sets the editor chunk budget from measurements.",
+  "routes": {
+    "/": { "js": 200, "css": 20 },
+    "/playground": { "js": 200, "css": 20 }
+  }
+}
