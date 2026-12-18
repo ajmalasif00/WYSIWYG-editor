@@ -9,21 +9,37 @@ import { useEffect, useState } from "react";
 
 const KEY = "compose-dev-theme";
 
+// Storage can be missing or throw (sandboxed frames, private modes): the toggle still works.
+function read(): string | null {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+function write(value: string) {
+  try {
+    localStorage.setItem(KEY, value);
+  } catch {
+    /* not remembered */
+  }
+}
+
 export function DevThemeToggle() {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem(KEY);
+    const stored = read();
     const initial = stored ? stored === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.classList.toggle("dark", initial);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync from localStorage once on mount
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync from storage once on mount
     setDark(initial);
   }, []);
 
   const toggle = () => {
     const next = !dark;
     document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem(KEY, next ? "dark" : "light");
+    write(next ? "dark" : "light");
     setDark(next);
   };
 
