@@ -159,6 +159,10 @@ Drag reorder is the only place that may need Motion's layout features. Everythin
 
 The AI button is its own control, outside the four categories. It can use every registry command.
 
+It is labelled **Compose with AI** (shortened to "AI" in editors under 480 px; its accessible name stays "Compose with AI"). It looks and moves like the "Tune in Studio" button on https://libraries.dev/beam (MIT): a pill with a wand icon, a colour wash drifting round its rim and sparks from the wand on hover.
+
+The takeover box follows the prompt card on that page: a frosted card with a hairline border and 20 px radius, a small "Prompt" label, the field with no ring of its own, round chip buttons, and `border-beam`'s default colourful preset on its edge.
+
 ### Flow
 1. **Idle.** Button in the top bar, pinned right.
 2. **Click.** The whole text area becomes the AI prompt field. A `border-beam` effect wraps the text box. The field takes focus.
@@ -171,7 +175,7 @@ The AI button is its own control, outside the four categories. It can use every 
 
 | State | Visual | Announced to screen readers |
 | --- | --- | --- |
-| Idle | Button wearing `border-beam`'s button preset (`size="sm"`); rests while typing | "AI" |
+| Idle | "Compose with AI" pill with its rim wash; no beam | "Compose with AI" |
 | Composing | Beam on the box, caret in field | "AI prompt, type or speak" |
 | Listening | Beam plus mic indicator | "Listening" |
 | Working | Faster beam, field locked | "AI is working" |
@@ -182,7 +186,7 @@ State changes go through a polite live region. The beam is decorative and hidden
 
 ### Rules
 - AI edits go through registry commands, never around them.
-- The AI button wears `border-beam` at rest. Its beam rests while the user types and while the takeover is open, and pauses in a hidden tab. The takeover box has its own, larger beam.
+- The beam appears only in takeover. The button's rim wash rests while the user types, while the takeover is open and in a hidden tab, and holds still under reduced motion.
 - Check `border-beam`'s real shipped size, its API (https://libraries.dev/beam) and its reduced-motion behaviour before relying on it.
 
 ## Responsive and adaptive

@@ -77,22 +77,30 @@ The end-to-end suite had been running against `next dev`. Under parallel load it
 
 The suite then passed 96 out of 96 tests, three runs in a row (chromium and webkit).
 
-## AI button wears border-beam (after Step 12, at the owner's request)
+## AI button and prompt card follow libraries.dev/beam (after Step 12, at the owner's request)
 
-The owner asked for the AI button itself to use `border-beam`. DESIGN.md said the idle button
-had no beam; DESIGN.md "AI button and takeover" now says otherwise.
+The owner asked for the AI button to move like the "Tune in Studio" button on
+https://libraries.dev/beam, to read "Compose with AI", and for the takeover box to look like that
+page's prompt card instead of a box with a thick green ring.
 
-- The button is wrapped in `BorderBeam size="sm"` (the package's button preset), `colorVariant="ocean"`
-  like the takeover, with the theme following the `.dark` class.
-- `border-beam` now ships with the editor chunk instead of on first use: editor JS 229.4 → 243.1 KB
-  gzip (budget 250). The page's first load is unchanged (181.6 KB).
-- Its keyframes animate a custom property on the main thread. Left running, CPU per keystroke at
-  4× slowdown went 9.1 → 20.8 ms (budget 16). The beam therefore rests from the first key until
-  1.2 s after the last (`useTyping`, two renders per burst), and while the takeover is open, and
-  pauses in a hidden tab. Measured after: typing p95 4.2 ms (1×) / 6.3 ms (4×), CPU per keystroke
-  7.2 / 11.31 ms, INP 128 ms. All within budget.
-- Reduced motion: a static glow in the beam tokens instead.
-- The motion test excludes `[data-beam]` animations, the documented exception.
+- The "Tune in Studio" button is not a `border-beam` component. It is the site's own Pro button
+  recipe: a rim-only wash of seven SVG radial gradients that drift round the pill while a hue cycle
+  turns them, plus ten sparks from the wand on hover. It lives in the MIT-licensed repo
+  (github.com/Jakubantalik/Libraries.dev, `sites/home/public/assets/playground.css`). The rules
+  are copied with attribution into `src/styles/ui.css`. Pill chrome uses new `--compose-ai-*`
+  tokens; the wash gradients stay verbatim, as the beam's colours do.
+- An interim version had wrapped the button in `BorderBeam size="sm"`. That made `border-beam`
+  load with the editor (229.4 → 243.1 KB); it now loads with the takeover again (230.5 KB).
+- Motion exception: the wash animates `filter` and `background-position`. It rests from the first
+  key until 1.2 s after the last (`useTyping`), while the takeover is open and in a hidden tab, and
+  holds its first frame under reduced motion. The keyframes are listed as exceptions in
+  `src/motion/motion.test.ts`; the e2e motion test skips `.cx-ai-btn` and `[data-beam]`.
+  Measured: typing p95 4.1 ms (1×) / 7.3 ms (4×), CPU per keystroke 6.34 / 12.32 ms, INP 128 ms.
+- Prompt card: `BorderBeam` with the page's defaults (`size="md"`, `colorVariant="colorful"`),
+  1.96 s while composing and 1.1 s while working; the earlier stroke boost is gone. The field has
+  no outline; focus shows as the caret and a stronger hairline on the card. Buttons are 36 px
+  round chips (44 px on touch). Speak keeps its text label (icon-only is reserved for B I U S,
+  undo, redo).
 
 The browser tests also exposed a timing bug: an import could merge into the same undo step as an
 edit made within 500 ms before it. Import now closes the history group before and after.

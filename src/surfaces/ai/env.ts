@@ -2,7 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { prefersReducedMotion } from "@/motion";
 
-/* Environment the AI beams react to: tab visibility, reduced motion and the theme class. */
+/* Environment the AI decoration reacts to: tab visibility, reduced motion and typing. */
 
 const subscribeVisibility = (cb: () => void) => {
   document.addEventListener("visibilitychange", cb);
@@ -23,19 +23,6 @@ const subscribeMotion = (cb: () => void) => {
 };
 export const useReducedMotion = () =>
   useSyncExternalStore(subscribeMotion, prefersReducedMotion, () => false);
-
-const subscribeTheme = (cb: () => void) => {
-  const mo = new MutationObserver(cb);
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-  return () => mo.disconnect();
-};
-/** Follows the `.dark` class the host (or the dev toggle) puts on <html>. */
-export const useDarkTheme = () =>
-  useSyncExternalStore(
-    subscribeTheme,
-    () => document.documentElement.classList.contains("dark"),
-    () => false,
-  );
 
 /**
  * True from the first key pressed in `el` until `restMs` after the last one, so decoration can

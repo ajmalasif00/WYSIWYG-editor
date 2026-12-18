@@ -42,10 +42,10 @@ function runningProps(page: Page) {
   return page.evaluate(() =>
     document
       .getAnimations()
-      // border-beam (AI button and takeover) is the documented exception: decision 005.
+      // The AI decoration (takeover beam, AI button wash) is the documented exception: decision 005.
       .filter((a) => {
         const t = (a.effect as KeyframeEffect | null)?.target;
-        return !(t instanceof Element && t.closest("[data-beam]"));
+        return !(t instanceof Element && t.closest("[data-beam], .cx-ai-btn"));
       })
       .map((a) => {
         const effect = a.effect as KeyframeEffect | null;

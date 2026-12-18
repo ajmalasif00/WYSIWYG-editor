@@ -79,7 +79,7 @@ for (const theme of ["light", "dark"] as const) {
 
     test("AI takeover", async ({ page }) => {
       await open(page, theme);
-      await page.getByRole("button", { name: "AI", exact: true }).click();
+      await page.getByRole("button", { name: "Compose with AI", exact: true }).click();
       await expect(page.getByRole("textbox", { name: /ask ai|prompt/i })).toBeVisible();
       await audit(page);
     });

@@ -45,6 +45,26 @@
   --compose-beam-b: #3b82f6;
   --compose-beam-c: #a855f7;
 
+  /* AI button pill and prompt card (libraries.dev Pro button and Beam prompt card, MIT) */
+  --compose-ai-btn-bg: #ffffff;
+  --compose-ai-btn-bg-hover: #f5f5f5;
+  --compose-ai-btn-bg-active: #ededed;
+  --compose-ai-btn-fg: #0f0f0f;
+  --compose-ai-btn-shadow:
+    0 1px 3px 0 #0000000a, inset 0 0 0 1px #0000000f, inset 0 -1px 0 0 #0000001a,
+    inset 0 0 0 1px #c4c4c41a;
+  --compose-ai-wash-strength: 0.7;
+  --compose-ai-spark: #1a1a1a;
+  --compose-ai-card-bg: #ffffffd9;
+  --compose-ai-card-border: #00000014;
+  --compose-ai-card-border-focus: #00000029;
+  --compose-ai-card-glow: #00000004;
+  --compose-ai-chip-bg: #0000000a;
+  --compose-ai-chip-bg-hover: #00000012;
+  --compose-ai-chip-line: #00000008;
+  --compose-ai-chip-top: #ffffff99;
+  --compose-ai-chip-fg: #1a1a1a;
+
   /* Text colour palette (on surface) */
   --compose-text-gray: #5c5c66;
   --compose-text-red: #c4281c;
@@ -118,6 +138,24 @@
   --compose-beam-a: #4fd6ad;
   --compose-beam-b: #7aa7ff;
   --compose-beam-c: #c08bff;
+
+  --compose-ai-btn-bg: #ffffff0f;
+  --compose-ai-btn-bg-hover: #ffffff1a;
+  --compose-ai-btn-bg-active: #ffffff1f;
+  --compose-ai-btn-fg: #fbfbfb;
+  --compose-ai-btn-shadow:
+    0 1px 1px 0 #0000003d, inset 0 0 0 1px #ffffff0a, inset 0 1px 0 0 #ffffff0f;
+  --compose-ai-wash-strength: 0.5;
+  --compose-ai-spark: #ffffff;
+  --compose-ai-card-bg: #1d1d1db3;
+  --compose-ai-card-border: #2c2f3685;
+  --compose-ai-card-border-focus: #ffffff29;
+  --compose-ai-card-glow: #ffffff05;
+  --compose-ai-chip-bg: #ffffff0f;
+  --compose-ai-chip-bg-hover: #ffffff1a;
+  --compose-ai-chip-line: #ffffff0a;
+  --compose-ai-chip-top: #ffffff0a;
+  --compose-ai-chip-fg: #efefef;
 
   --compose-text-gray: #a1a1aa;
   --compose-text-red: #ff8a80;

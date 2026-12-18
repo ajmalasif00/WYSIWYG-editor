@@ -30,6 +30,9 @@ function splitTop(value: string): string[] {
 }
 
 const ALLOWED = new Set(["transform", "opacity", "none"]);
+// The AI button's wash (libraries.dev Pro button) animates filter and background-position: the
+// documented motion exception, like border-beam (docs/decisions/005-hardening.md).
+const EXCEPTIONS = new Set(["cx-ai-wash-hue", "cx-ai-wash-drift"]);
 
 describe("motion rules (CLAUDE.md hard rule 6, DESIGN.md Motion)", () => {
   it("transitions only name transform or opacity", () => {
@@ -53,6 +56,7 @@ describe("motion rules (CLAUDE.md hard rule 6, DESIGN.md Motion)", () => {
     const bad: string[] = [];
     for (const { file, css } of sheets) {
       for (const m of css.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^}]*\})*)[^{}]*\}/g)) {
+        if (EXCEPTIONS.has(m[1])) continue;
         for (const decl of m[2].matchAll(/([\w-]+)\s*:/g)) {
           if (!ALLOWED.has(decl[1])) bad.push(`${file} @keyframes ${m[1]}: ${decl[1]}`);
         }

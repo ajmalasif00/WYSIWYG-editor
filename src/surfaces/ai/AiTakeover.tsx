@@ -34,13 +34,6 @@ const ANNOUNCE: Record<Phase, string> = {
   error: "",
 };
 
-// The md presets bake a faint stroke into border-beam's opacity calc (0.12 light, 0.26 dark);
-// these are multipliers on it, so the beam reads as the takeover's border (~0.75).
-const beamCss = (dark: boolean) => `[data-beam="{id}"] {
-  --beam-stroke-opacity: ${dark ? 3 : 6} !important;
-  --beam-inner-opacity: ${dark ? 1.2 : 1.6} !important;
-}`;
-
 /* ---------- Speech (Web Speech API; DESIGN.md open decision 2: browser recognition) ---------- */
 
 type Recognition = {
@@ -286,13 +279,14 @@ export default function AiTakeover({
               </q>
             </p>
           )}
-          <label htmlFor={promptId} className="cx-sr-only">
-            AI prompt
+          <label htmlFor={promptId} className="cx-ai-label">
+            Prompt
           </label>
           <textarea
             id={promptId}
             ref={fieldRef}
             className="cx-ai-field"
+            aria-label="AI prompt"
             value={prompt}
             readOnly={phase === "working"}
             aria-busy={phase === "working"}
@@ -316,6 +310,15 @@ export default function AiTakeover({
             </p>
           )}
           <div className="cx-ai-actions">
+            {canSpeak && phase !== "working" && (
+              <Button
+                className="cx-ai-chip"
+                icon={phase === "listening" ? MicOff : Mic}
+                label={phase === "listening" ? "Stop listening" : "Speak"}
+                aria-pressed={phase === "listening"}
+                onClick={listen}
+              />
+            )}
             {phase === "listening" && (
               <span className="cx-ai-listening" aria-hidden>
                 <span className="cx-ai-dot" /> Listening
@@ -327,29 +330,26 @@ export default function AiTakeover({
               </span>
             )}
             <span className="cx-ai-spacer" />
-            {canSpeak && phase !== "working" && (
-              <Button
-                icon={phase === "listening" ? MicOff : Mic}
-                label={phase === "listening" ? "Stop listening" : "Speak"}
-                aria-pressed={phase === "listening"}
-                onClick={listen}
-              />
-            )}
-            <Button icon={X} label="Cancel" onClick={() => finish("discarded")} />
+            <Button className="cx-ai-chip" label="Cancel" onClick={() => finish("discarded")} />
             {phase === "working" ? (
-              <Button icon={Square} label="Stop" variant="outline" onClick={stopWorking} />
+              <Button
+                className="cx-ai-chip cx-ai-go"
+                icon={Square}
+                label="Stop"
+                onClick={stopWorking}
+              />
             ) : phase === "error" ? (
               <Button
+                className="cx-ai-chip cx-ai-go"
                 icon={RotateCcw}
                 label="Retry"
-                variant="solid"
                 onClick={() => void submit()}
               />
             ) : (
               <Button
+                className="cx-ai-chip cx-ai-go"
                 icon={ArrowUp}
                 label="Send"
-                variant="solid"
                 disabled={!prompt.trim()}
                 onClick={() => void submit()}
               />
@@ -379,13 +379,23 @@ export default function AiTakeover({
             </ul>
           )}
           <div className="cx-ai-actions">
-            <Button icon={RotateCcw} label="Revise prompt" onClick={revise} />
-            <span className="cx-ai-spacer" />
-            <Button icon={X} label="Reject" onClick={() => finish("discarded")} />
             <Button
+              className="cx-ai-chip"
+              icon={RotateCcw}
+              label="Revise prompt"
+              onClick={revise}
+            />
+            <span className="cx-ai-spacer" />
+            <Button
+              className="cx-ai-chip"
+              icon={X}
+              label="Reject"
+              onClick={() => finish("discarded")}
+            />
+            <Button
+              className="cx-ai-chip cx-ai-go"
               icon={Check}
               label="Accept"
-              variant="solid"
               disabled={kept === 0}
               onClick={() => finish("applied")}
             >
@@ -409,14 +419,12 @@ export default function AiTakeover({
     >
       {composing && !reduced ? (
         <BorderBeam
+          // libraries.dev/beam's prompt card: the default colourful md preset, faster while working.
           size="md"
-          colorVariant="ocean"
+          colorVariant="colorful"
           theme={dark ? "dark" : "light"}
           active={beamOn}
-          duration={phase === "working" ? 1.1 : 2.6}
-          strength={1}
-          // The presets are tuned for subtle cards; a takeover needs the beam to read as the border.
-          css={beamCss(dark)}
+          duration={phase === "working" ? 1.1 : 1.96}
           className="cx-ai-beam"
         >
           {panel}

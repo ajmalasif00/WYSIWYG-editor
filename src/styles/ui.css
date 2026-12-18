@@ -696,21 +696,228 @@
 
 /* ---------- AI button and takeover (Step 10) ---------- */
 
+/* ---------- "Compose with AI" button ----------
+   libraries.dev Pro button ("Tune in Studio"), MIT, Copyright (c) 2026 Jakub Antalik:
+   github.com/Jakubantalik/Libraries.dev sites/home/public/assets/playground.css.
+   A rim-only colour wash drifts round the pill while a hue cycle turns it; sparks fly from the
+   wand on hover. The wash layers are the recipe's own SVG gradients, kept verbatim (decoration,
+   like the beam: they do not take theme tokens). Motion exception: the wash animates filter and
+   background-position (decision 005); it rests while typing and holds still under reduced motion. */
 .cx-ai-btn {
-  color: var(--compose-accent-text);
-}
-/* border-beam wrapper around the AI button (its "sm" button preset). */
-.cx-ai-btn-beam {
-  display: inline-flex;
+  --probtn-core: 50%;
+  --probtn-core-blur: 150%;
+  --probtn-blur: 6px;
+  --probtn-hue-dur: 4000ms;
+  --probtn-drift-dur: 5000ms;
+  appearance: none;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   flex: none;
-  border-radius: var(--compose-radius-control);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--compose-control-h);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--compose-ai-btn-bg);
+  color: var(--compose-ai-btn-fg);
+  box-shadow: var(--compose-ai-btn-shadow);
+  font: 500 13px/14px var(--compose-font);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-/* Reduced motion: a static glow in the beam colours instead of the travelling beam. */
-.cx-ai-btn-beam[data-static-glow] > .cx-ai-btn {
-  box-shadow:
-    inset 0 0 0 1px var(--compose-beam-a),
-    0 0 10px color-mix(in srgb, var(--compose-beam-b) 30%, transparent);
+.cx-ai-btn:hover {
+  background: var(--compose-ai-btn-bg-hover);
 }
+.cx-ai-btn:active,
+.cx-ai-btn[aria-pressed="true"] {
+  background: var(--compose-ai-btn-bg-active);
+}
+.cx-ai-btn:focus-visible {
+  outline: 2px solid var(--compose-focus);
+  outline-offset: 2px;
+}
+.cx-ai-btn > svg {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+.cx-ai-btn-label {
+  position: relative;
+  z-index: 1;
+}
+.cx-ai-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg viewBox='0 0 67 42' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.88'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(0.34726 -1.3118e-7 8.6482e-7 0.89585 33.5 21)'><stop stop-color='rgba(0,110,245,1)' offset='0'/><stop stop-color='rgba(0,110,245,0)' offset='1'/></radialGradient></defs></svg>"),
+    url("data:image/svg+xml;utf8,<svg viewBox='0 0 67 42' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.5'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-1.3 0.25 -1.2633 -2.7471 33.5 21)'><stop stop-color='rgba(0,110,245,1)' offset='0'/><stop stop-color='rgba(0,110,245,0)' offset='1'/></radialGradient></defs></svg>"),
+    url("data:image/svg+xml;utf8,<svg viewBox='0 0 67 42' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.4'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(1.05 -0.8 0.46018 3.6184 33.5 21)'><stop stop-color='rgba(204,0,167,1)' offset='0'/><stop stop-color='rgba(170,0,204,0)' offset='0.71709'/></radialGradient></defs></svg>"),
+    url("data:image/svg+xml;utf8,<svg viewBox='0 0 67 42' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-0.51067 -3.3275e-16 -4.3352e-14 -1.1396 33.5 21)'><stop stop-color='rgba(204,0,167,1)' offset='0'/><stop stop-color='rgba(170,0,204,0)' offset='1'/></radialGradient></defs></svg>"),
+    url("data:image/svg+xml;utf8,<svg viewBox='0 0 67 42' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-0.45 -0.75 1.9052 -0.7091 33.5 21)'><stop stop-color='rgba(255,173,85,1)' offset='0'/><stop stop-color='rgba(255,173,85,0)' offset='1'/></radialGradient></defs></svg>"),
+    url("data:image/svg+xml;utf8,<svg viewBox='0 0 67 42' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(1.25 -0.35 -0.4013 3.5959 33.5 21)'><stop stop-color='rgba(0,204,68,1)' offset='0'/><stop stop-color='rgba(0,196,102,0.75)' offset='0.25'/><stop stop-color='rgba(0,187,136,0.5)' offset='0.5'/><stop stop-color='rgba(0,170,204,0)' offset='1'/></radialGradient></defs></svg>"),
+    url("data:image/svg+xml;utf8,<svg viewBox='0 0 67 42' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-0.87391 0.73043 -4.1482 -1.9503 33.5 21)'><stop stop-color='rgba(0,170,204,1)' offset='0'/><stop stop-color='rgba(0,170,204,0)' offset='1'/></radialGradient></defs></svg>");
+  background-size:
+    180% 180%,
+    180% 180%,
+    180% 180%,
+    180% 180%,
+    180% 180%,
+    180% 180%,
+    180% 180%;
+  background-repeat: no-repeat;
+  -webkit-mask-image: radial-gradient(
+    ellipse 46% 46% at 50% 50%,
+    transparent var(--probtn-core),
+    black calc(var(--probtn-core) + var(--probtn-core-blur))
+  );
+  mask-image: radial-gradient(
+    ellipse 46% 46% at 50% 50%,
+    transparent var(--probtn-core),
+    black calc(var(--probtn-core) + var(--probtn-core-blur))
+  );
+  opacity: var(--compose-ai-wash-strength);
+  animation:
+    cx-ai-wash-hue var(--probtn-hue-dur) linear infinite,
+    cx-ai-wash-drift var(--probtn-drift-dur) ease-in-out infinite;
+}
+/* Rests (fades and freezes) while typing, while the takeover is open and in a hidden tab. */
+.cx-ai-btn[data-resting]::before {
+  opacity: 0;
+  animation-play-state: paused;
+  transition: opacity 300ms ease-out;
+}
+.cx-ai-btn::before {
+  transition: opacity 600ms ease-out;
+}
+@keyframes cx-ai-wash-hue {
+  from {
+    filter: hue-rotate(0deg) saturate(1.3) blur(var(--probtn-blur));
+  }
+  to {
+    filter: hue-rotate(-360deg) saturate(1.3) blur(var(--probtn-blur));
+  }
+}
+@keyframes cx-ai-wash-drift {
+  0%,
+  100% {
+    background-position:
+      100% 0%,
+      0% 50%,
+      100% 50%,
+      0% 100%,
+      0% 0%,
+      50% 0%,
+      50% 100%;
+  }
+  25% {
+    background-position:
+      100% 100%,
+      50% 0%,
+      50% 100%,
+      0% 0%,
+      100% 0%,
+      100% 50%,
+      0% 50%;
+  }
+  50% {
+    background-position:
+      0% 100%,
+      100% 0%,
+      0% 100%,
+      100% 0%,
+      100% 100%,
+      100% 100%,
+      0% 0%;
+  }
+  75% {
+    background-position:
+      0% 0%,
+      100% 100%,
+      0% 0%,
+      100% 100%,
+      50% 100%,
+      0% 100%,
+      100% 50%;
+  }
+}
+/* Wand sparks on hover: ten 1.5 px dots from the wand's tip, looping while hovered. */
+.cx-ai-btn-sparks {
+  position: absolute;
+  left: 23px;
+  top: calc(50% - 3px);
+  width: 0;
+  height: 0;
+  z-index: 3;
+  pointer-events: none;
+  color: var(--compose-ai-spark);
+}
+.cx-ai-btn-sparks i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.5px;
+  height: 1.5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+}
+@media (hover: hover) {
+  .cx-ai-btn:hover .cx-ai-btn-sparks i {
+    animation: cx-ai-spark var(--sd) linear var(--sdelay, 0ms) infinite;
+  }
+}
+@keyframes cx-ai-spark {
+  0% {
+    opacity: 0;
+    transform: translate(var(--ox, 0), var(--oy, 0)) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(
+        calc(var(--ox, 0) + var(--sx, 0) * 0.2),
+        calc(var(--oy, 0) + var(--sy, -12px) * 0.2)
+      )
+      scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--ox, 0) + var(--sx, 0)), calc(var(--oy, 0) + var(--sy, -12px)))
+      scale(0.6);
+  }
+}
+/* Narrow editors keep the button but shorten its text to "AI" (its name stays "Compose with AI"). */
+@container compose (max-width: 479px) {
+  .cx-ai-btn-long {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cx-ai-btn::before {
+    animation: none;
+  }
+  .cx-ai-btn:hover .cx-ai-btn-sparks i {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .cx-ai-btn {
+    border: 1px solid ButtonText;
+  }
+  .cx-ai-btn::before,
+  .cx-ai-btn-sparks {
+    display: none;
+  }
+}
+
 .cx-topbar-groups[data-disabled] {
   opacity: 0.45;
 }
@@ -733,18 +940,30 @@
   border-radius: var(--compose-radius-card);
   background: var(--compose-surface-2);
 }
+/* The prompt card, after libraries.dev/beam's prompt demo (MIT): a frosted card with a hairline
+   border, a small label and round chips; the beam rides its edge. */
 .cx-ai-beam {
-  border-radius: var(--compose-radius-card);
+  border-radius: 20px;
 }
 .cx-ai-panel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--compose-border);
-  border-radius: var(--compose-radius-card);
-  background: var(--compose-surface);
+  gap: 10px;
+  padding: 15px 16px 16px 14px;
+  border: 1px solid var(--compose-ai-card-border);
+  border-radius: 20px;
+  background: var(--compose-ai-card-bg);
+  box-shadow: inset 0 0 50px 0 var(--compose-ai-card-glow);
   color: var(--compose-fg);
+}
+/* Focus stays visible without a ring: the card's hairline strengthens and the caret shows. */
+.cx-ai-panel:focus-within {
+  border-color: var(--compose-ai-card-border-focus);
+}
+.cx-ai-label {
+  margin-inline-start: 2px;
+  color: var(--compose-fg-muted);
+  font: 400 14px/16px var(--compose-font);
 }
 
 .cx-ai-panel[data-phase="review"] {
@@ -752,32 +971,24 @@
 }
 .cx-ai-panel[data-phase="error"] {
   border-color: var(--compose-danger);
-  outline: 2px solid var(--compose-danger);
-  outline-offset: 0;
 }
 /* Reduced motion: the beam becomes a static glow (DESIGN.md "Motion"). */
 .cx-ai-beam[data-static-glow] .cx-ai-panel {
-  border-color: var(--compose-beam-b);
   box-shadow:
-    0 0 0 1px var(--compose-beam-a),
-    0 0 24px color-mix(in srgb, var(--compose-beam-c) 35%, transparent);
+    inset 0 0 50px 0 var(--compose-ai-card-glow),
+    0 0 20px color-mix(in srgb, var(--compose-beam-c) 22%, transparent);
 }
 .cx-ai-field {
   flex: 1;
-  min-height: 96px;
-  padding: 6px 8px;
+  min-height: 72px;
+  margin: 0;
+  padding: 0 2px;
   border: 0;
+  outline: none;
   background: transparent;
   color: var(--compose-fg);
-  font: 400 16px/1.6 var(--compose-font);
+  font: 400 15px/1.5 var(--compose-font);
   resize: none;
-}
-/* Focus ring on the field itself, inside the panel: the panel's border belongs to the beam,
-   and border-beam clips its wrapper, so a ring outside the panel would vanish. */
-.cx-ai-field:focus-visible {
-  outline: 2px solid var(--compose-focus);
-  outline-offset: 2px;
-  border-radius: var(--compose-radius-control);
 }
 .cx-ai-field::placeholder {
   color: var(--compose-placeholder);
@@ -820,10 +1031,46 @@
   font-size: 14px;
 }
 .cx-ai-actions {
+  position: relative;
+  z-index: 5; /* above the beam's layers */
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+/* Round chips, as the demo's "+" and "Generate". */
+.cx-btn.cx-ai-chip {
+  height: 36px;
+  min-width: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--compose-ai-chip-bg);
+  color: var(--compose-ai-chip-fg);
+  font-size: 13px;
+  box-shadow:
+    inset 0 0 0 1px var(--compose-ai-chip-line),
+    inset 0 1px 0 0 var(--compose-ai-chip-top),
+    inset 0 0 50px 0 var(--compose-ai-card-glow);
+}
+.cx-btn.cx-ai-chip::before {
+  display: none;
+}
+.cx-btn.cx-ai-chip:hover:not(:disabled) {
+  background: var(--compose-ai-chip-bg-hover);
+}
+.cx-btn.cx-ai-chip[aria-pressed="true"] {
+  background: var(--compose-ai-chip-bg-hover);
+  color: var(--compose-danger);
+}
+.cx-btn.cx-ai-go {
+  min-width: 90px;
+}
+.cx-btn.cx-ai-chip:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.cx-btn.cx-ai-chip:disabled > * {
+  opacity: 0.5;
 }
 .cx-ai-spacer {
   flex: 1;
@@ -893,5 +1140,13 @@
   }
   .cx-ai-dot {
     animation: none;
+  }
+}
+
+/* Touch: the prompt card's chips meet the 44 px target. */
+@media (pointer: coarse) {
+  .cx-btn.cx-ai-chip {
+    height: 44px;
+    min-width: 44px;
   }
 }

@@ -18,16 +18,15 @@ const setDoc = (page: Page, html: string) =>
   page.evaluate((h) => window.__composeEditor!.commands.setContent(h), html);
 const html = (page: Page) => page.evaluate(() => window.__composeEditor!.getHTML());
 const live = (page: Page) => page.locator(".cx-root [aria-live=polite]");
-const aiButton = (page: Page) => page.getByRole("button", { name: "AI", exact: true });
+const aiButton = (page: Page) => page.getByRole("button", { name: "Compose with AI", exact: true });
 
 for (const theme of ["light", "dark"] as const) {
   test.describe(`AI takeover (Step 10, ${theme})`, () => {
     test("compose → working → review → accept, announced, one undo step", async ({ page }) => {
       await open(page, theme);
       await setDoc(page, "<p>Alpha beta gamma</p>");
-      // At rest only the AI button wears the beam (border-beam's button preset).
-      await expect(page.locator("[data-beam]")).toHaveCount(1);
-      await expect(page.locator(".cx-ai-btn-beam[data-beam] .cx-ai-btn")).toHaveCount(1);
+      await expect(page.locator("[data-beam]")).toHaveCount(0); // the beam is the takeover's
+      await expect(aiButton(page)).toHaveText("Compose with AI");
       await aiButton(page).click();
 
       const field = page.getByRole("textbox", { name: "AI prompt" });
@@ -142,17 +141,30 @@ test.describe("AI takeover controls", () => {
     await expect(page.getByRole("textbox", { name: "AI prompt" })).toBeVisible();
     await expect(page.locator("[data-beam]")).toHaveCount(0);
     await expect(page.locator(".cx-ai-beam[data-static-glow]")).toHaveCount(1);
-    await expect(page.locator(".cx-ai-btn-beam[data-static-glow]")).toHaveCount(1);
+    // The button's wash holds its first frame.
+    const washAnimating = await aiButton(page).evaluate(
+      (el) => getComputedStyle(el, "::before").animationName,
+    );
+    expect(washAnimating).toBe("none");
   });
 
-  test("the AI button beam rests while typing and returns after", async ({ page }) => {
+  test("the AI button's wash rests while typing and returns after", async ({ page }) => {
     await open(page);
-    const beam = page.locator(".cx-ai-btn-beam[data-beam]");
-    await expect(beam).toHaveAttribute("data-active", "");
+    const btn = aiButton(page);
+    await expect(btn).not.toHaveAttribute("data-resting");
     await page.locator(".cx-content").click();
     await page.keyboard.type("abc");
-    await expect(beam).not.toHaveAttribute("data-active", "");
-    await expect(beam).toHaveAttribute("data-active", "", { timeout: 4000 });
+    await expect(btn).toHaveAttribute("data-resting", "");
+    await expect(btn).not.toHaveAttribute("data-resting", { timeout: 4000 });
+  });
+
+  test("narrow editors shorten the AI button to AI, keeping its name", async ({ page }) => {
+    await open(page);
+    await page.setViewportSize({ width: 360, height: 800 }); // after open(), which sets 1100 px
+    await expect(aiButton(page)).toBeVisible();
+    await expect
+      .poll(() => aiButton(page).evaluate((el) => (el as HTMLElement).innerText.trim()))
+      .toBe("AI");
   });
 
   test("the beam pauses when the tab is hidden", async ({ page }) => {
